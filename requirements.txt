@@ -1,0 +1,25 @@
+# Версии закреплены так же, как в рабочем проекте.
+# Демо-копия работает на встроенной SQLite: PostgreSQL-драйвер (psycopg2)
+# и gunicorn (сервер только для Linux) для неё не нужны.
+#
+#     pip install -r requirements.txt
+#
+# Что устарело:           pip list --outdated
+# Известные уязвимости:   pip install pip-audit && pip-audit
+
+Django==6.1.1
+asgiref==3.12.1
+sqlparse==0.6.0
+tzdata==2026.3
+
+# Фотографии: AVIF, WebP, уменьшенные копии
+pillow==12.3.0
+
+# Настройки из .env
+python-dotenv==1.2.3
+
+# Хеширование паролей Argon2
+argon2-cffi==25.1.0
+argon2-cffi-bindings==26.1.0
+cffi==2.1.1
+pycparser==3.0

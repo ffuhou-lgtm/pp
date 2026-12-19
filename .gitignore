@@ -1,0 +1,27 @@
+# Секреты
+.env
+ssl/
+*.key
+
+# Окружение и служебное
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Создаётся при работе
+media/
+private/
+staticfiles/
+cache/
+logs/
+backups/
+db.sqlite3
+
+# Редакторы и система
+.claude/
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
