@@ -1,0 +1,335 @@
+/* ==========================================================================
+   pages/editorial.css — «О бренде», служебные и правовые страницы
+   ========================================================================== */
+
+.manifest {
+  max-width: 26ch;
+  padding-block: clamp(3rem, 6vw, 7rem);
+}
+
+.manifest__text {
+  max-width: none;
+}
+
+.editorial {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 5rem);
+  padding-block: clamp(2rem, 4vw, 4.5rem);
+}
+
+.editorial--flip .editorial__media {
+  order: 2;
+}
+
+.editorial__media {
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background: var(--surface-sunk);
+}
+
+.editorial__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.editorial__text {
+  max-width: 46ch;
+}
+
+.editorial__text p + p {
+  margin-top: 1.5rem;
+}
+
+/* Перечень свойств: волосок между пунктами, номера не нужны */
+.craft {
+  display: grid;
+  border-top: 1px solid var(--hairline-strong);
+}
+
+.craft__item {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: 1rem clamp(1.5rem, 3vw, 3rem);
+  padding-block: clamp(1.5rem, 2.4vw, 2.25rem);
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.craft__term {
+  margin: 0;
+}
+
+.craft__desc {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--ink-70);
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .editorial,
+  .editorial--flip .editorial__media {
+    grid-template-columns: minmax(0, 1fr);
+    order: 0;
+  }
+
+  .craft__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Служебные страницы -------------------------------------------------- */
+.info {
+  padding-block: clamp(2rem, 4vw, 4rem) clamp(3rem, 6vw, 6.5rem);
+}
+
+.info__body {
+  max-width: 68ch;
+  font-size: var(--fs-small);
+  line-height: 1.8;
+}
+
+/* «Оплата»: способы оплаты — карточками по сетке, как «Как получить заказ» */
+.payways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--hairline);
+  border: 1px solid var(--hairline);
+}
+
+.payways li {
+  padding: 1.25rem 1.375rem;
+  background: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.7;
+}
+
+.payways p {
+  margin: 0;
+  color: var(--ink-52);
+}
+
+.payways__title {
+  margin: 0 0 0.4rem;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.info__body h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.info__body ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 1.25rem;
+}
+
+.delivery-options {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 860px;
+}
+
+.delivery-note {
+  padding: 1.5rem 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.8;
+}
+
+/* Офис: Яндекс Карта слева, адрес справа */
+.office {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: var(--gap-col);
+  padding-block: clamp(2rem, 3.4vw, 3.5rem) clamp(3rem, 6vw, 6rem);
+}
+
+/* Карта — фрейм Яндекса во всю рамку; высоту держит пропорция */
+.office__map {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1035 / 626;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-sunk);
+}
+
+.office__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.office__list {
+  display: grid;
+}
+
+.office__card {
+  padding: 1.25rem 1.375rem;
+  border: 1px solid var(--hairline-strong);
+}
+
+.office__card + .office__card {
+  border-top: 0;
+}
+
+.office__title {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.office__meta,
+.office__note {
+  color: var(--ink-52);
+  font-size: var(--fs-small);
+  line-height: 1.7;
+}
+
+.office__note {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.office__links {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+/* Контакты */
+.contacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: clamp(2rem, 3vw, 3.5rem);
+  padding-block: clamp(1.5rem, 2.4vw, 2.5rem) clamp(3rem, 5vw, 5rem);
+}
+
+.contacts__group h2 {
+  margin: 0 0 1rem;
+}
+
+.contacts__group p,
+.contacts__group address {
+  font-size: var(--fs-small);
+  font-style: normal;
+  line-height: 1.85;
+}
+
+/* «Напишите нам»: форма слева, вышивка с логотипом справа. Вышивка не
+   уезжает при прокрутке длинной формы — держится у верхнего края. */
+.write {
+  display: grid;
+  grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 6vw, 7rem);
+}
+
+.write__mark {
+  position: sticky;
+  top: calc(var(--header-h) + 2rem);
+  margin: 0;
+  overflow: hidden;
+  background: var(--surface-sunk);
+}
+
+.write__mark img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .write {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .write__mark {
+    display: none;
+  }
+}
+
+/* Правовые документы */
+.legal {
+  max-width: 76ch;
+  padding-block: clamp(1.5rem, 2.4vw, 2.5rem) clamp(3rem, 6vw, 6rem);
+  font-size: var(--fs-small);
+  line-height: 1.8;
+}
+
+.legal h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.legal h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.legal ul,
+.legal ol {
+  margin: 0.5rem 0 1.25rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.legal ol {
+  list-style: decimal;
+}
+
+.legal li {
+  margin-bottom: 0.35rem;
+}
+
+/* 404 */
+.notfound {
+  display: grid;
+  place-items: center;
+  gap: 1.5rem;
+  min-height: 62vh;
+  padding: clamp(3rem, 8vw, 7rem) var(--gutter);
+  text-align: center;
+}
+
+.notfound__code {
+  margin: 0;
+  font-size: clamp(4rem, 13vw, 10rem);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.notfound__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .office {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .office__map {
+    aspect-ratio: 4 / 3;
+  }
+}

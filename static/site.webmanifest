@@ -1,0 +1,15 @@
+{
+  "name": "GOLDENTOMORROW",
+  "short_name": "GO TO",
+  "description": "Одежда, сшитая в Москве. Плотный хлопок, ткани Италии и Франции, вышивка шёлковой нитью.",
+  "lang": "ru-RU",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#14181e",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

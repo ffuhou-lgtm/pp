@@ -1,0 +1,154 @@
+/* ==========================================================================
+   layout/colophon.css — подвал
+
+   Графитовое поле, служебные колонки моноширинной, и имя бренда,
+   набранное золотым волоском — тот же стежок, что и на первом экране.
+   ========================================================================== */
+
+.colophon {
+  position: relative;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.colophon__inner {
+  max-width: calc(var(--content) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding: clamp(3rem, 5vw, 5rem) var(--gutter) 0;
+}
+
+.colophon__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: clamp(2rem, 3vw, 3.5rem);
+}
+
+.colophon__pitch {
+  max-width: 30ch;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: var(--fs-small);
+  line-height: 1.7;
+}
+
+.colophon__brand {
+  display: block;
+  margin-bottom: 1.25rem;
+  font-size: 1.0625rem;
+  color: var(--paper);
+}
+
+.colophon__label {
+  margin: 0 0 1.25rem;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.colophon__list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.colophon__link {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: var(--fs-small);
+  transition: color var(--ease);
+}
+
+.colophon__link:hover {
+  color: var(--thread-lit);
+}
+
+/* Волосковое имя бренда во всю ширину */
+.colophon__mark {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  padding-top: clamp(1.5rem, 2.5vw, 2.5rem);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Кегль считаем от ширины колонки, а не от ширины окна: строка
+   «GOLDEN TOMORROW» капслоком в Onest 200 с трекингом 6% занимает
+   11.25 своего кегля. Делим на 11.4 — надпись всегда встаёт в колонку
+   и не упирается в край. */
+/* Надпись во всю ширину подвала.
+
+   Кегль считаем от ширины самого блока, а не от 100vw. Разница
+   принципиальная: 100vw включает полосу прокрутки, а содержимое живёт в
+   том, что осталось. На рабочем столе полоса съедает 15 px — надпись
+   получалась крупнее места и уезжала вбок.
+
+   Единицу cqw понимают все нынешние браузеры; для очень старых оставлен
+   запасной расчёт от 100vw строкой ниже. */
+.colophon__inner {
+  container-type: inline-size;
+}
+
+.colophon__stitch {
+  --stitch-track: min(var(--content), calc(100vw - var(--gutter) * 2));
+  margin: 0;
+  color: transparent;
+  font-family: var(--font-sans);
+  font-size: calc(var(--stitch-track) / 11.5);   /* запасной вариант */
+  font-size: calc(100cqw / 11.5);               /* от ширины блока */
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-text-stroke: 1px var(--thread-lit);
+  user-select: none;
+}
+
+/* Текст надписи — сгенерированный: при выделении ссылок мышью Chrome
+   переставал рисовать обычный текст с обводкой (colophon.html) */
+.colophon__stitch::before {
+  content: attr(data-text);
+}
+
+.colophon__legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  max-width: calc(var(--content) + var(--gutter) * 2);
+  margin-inline: auto;
+  margin-top: clamp(2rem, 3.5vw, 3.25rem);
+  padding: clamp(1.25rem, 2vw, 1.75rem) var(--gutter) clamp(1.5rem, 2.5vw, 2.25rem);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.4);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.colophon__legal a:hover {
+  color: var(--thread-lit);
+}
+
+@media (max-width: 900px) {
+  .colophon__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .colophon__pitch {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 520px) {
+  .colophon__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .colophon__pitch {
+    grid-column: span 1;
+  }
+
+  .colophon__stitch {
+    -webkit-text-stroke-width: 0.6px;
+  }
+}

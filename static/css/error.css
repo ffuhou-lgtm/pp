@@ -1,0 +1,9 @@
+/* Страницы 500 и 403: отдельный файл, потому что встроенные стили
+   запрещает CSP, а сайтовая связка на странице сбоя может не загрузиться. */
+body{margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;
+padding:2rem;background:#fff;color:#14181e;
+font-family:Onest,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1{font-size:clamp(1.75rem,5vw,3rem);font-weight:200;letter-spacing:-.03em;margin:0 0 1rem}
+p{color:rgba(20,24,30,.62);max-width:44ch;margin:0 auto 2rem;line-height:1.7}
+a{display:inline-block;padding:.9rem 2rem;border:1px solid #14181e;color:#14181e;
+text-decoration:none;font-size:.8125rem;letter-spacing:.12em;text-transform:uppercase}

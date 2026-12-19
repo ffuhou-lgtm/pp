@@ -1,0 +1,362 @@
+/* ==========================================================================
+   components/lookcard.css — карточка товара «Стежок»
+
+   Три состояния в одном кадре:
+     1. покой   — вещь лежит на светлой бумаге, как образец в ателье;
+     2. через 1 с наведения — снизу поднимается образ на модели,
+        по кромке идёт золотой волосок: строчка прошивает кадр;
+     3. открыто — внутри работает слайдер: стрелки, полоски-индикаторы,
+        свайп на сенсорных экранах.
+
+   Это единственное место в макете, где разрешено движение крупного плана.
+   Всё остальное держится тихо.
+   ========================================================================== */
+
+.look {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+}
+
+/* --- Кадр --------------------------------------------------------------- */
+.look__frame {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: var(--surface-sunk);
+  isolation: isolate;
+  /* Вертикаль оставляем странице, горизонталь забираем под свайп:
+     иначе браузер перехватывает жест и слайдер срабатывает через раз. */
+  touch-action: pan-y;
+}
+
+/* Слой 1 — предметная съёмка */
+/* Главное фото — во весь кадр. Раньше оно было вписано с полями 7 % на
+   серой подложке (под фото вещи на однотонном фоне), а у фото на модели
+   со своим студийным фоном это выглядело серой рамкой. */
+.look__still {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.look__still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--swap);
+}
+
+.look:hover .look__still img {
+  transform: scale(1.02);
+}
+
+/* Слой 2 — образ на модели, поднимается снизу */
+.look__reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  transform: translateY(101%);
+  transition: transform var(--stitch);
+}
+
+/* Золотой волосок на кромке — та самая строчка */
+.look__reveal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 1px;
+  background: var(--thread-lit);
+  opacity: 1;
+  transition: opacity 140ms linear;
+}
+
+.look__frame.is-open .look__reveal {
+  transform: translateY(0);
+}
+
+.look__frame.is-open .look__reveal::before {
+  opacity: 0;
+  transition: opacity 220ms linear 380ms;
+}
+
+.look__track {
+  display: flex;
+  height: 100%;
+  transition: transform var(--swap);
+}
+
+.look__slide {
+  flex: 0 0 100%;
+  height: 100%;
+  margin: 0;
+}
+
+.look__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* --- Ссылка на товар: перекрывает кадр, но лежит под управлением ------- */
+.look__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.look__hit:focus-visible {
+  outline: 2px solid var(--thread-lit);
+  outline-offset: -4px;
+}
+
+/* --- Управление --------------------------------------------------------- */
+.look__arrow,
+.look__dots {
+  position: absolute;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity var(--ease);
+}
+
+.look__frame.is-open .look__arrow,
+.look__frame.is-open .look__dots {
+  opacity: 1;
+}
+
+.look__arrow {
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  transition: opacity var(--ease), background var(--ease);
+}
+
+.look__arrow:hover {
+  background: var(--paper);
+}
+
+.look__arrow--prev {
+  left: 12px;
+}
+
+.look__arrow--next {
+  right: 12px;
+}
+
+.look__arrow svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.look__frame:not(.is-open) .look__arrow {
+  pointer-events: none;
+}
+
+/* Полоски-индикаторы вместо точек: ближе к разметке лекала */
+.look__dots {
+  left: 50%;
+  bottom: 14px;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+
+.look__frame:not(.is-open) .look__dots {
+  pointer-events: none;
+}
+
+.look__dot {
+  width: 20px;
+  height: 2px;
+  box-sizing: content-box;
+  background-color: rgba(255, 255, 255, 0.5);
+  background-clip: content-box;
+  transition: background var(--ease);
+}
+
+.look__dot[aria-current="true"] {
+  background-color: var(--thread-lit);
+}
+
+.look__dot:hover {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+
+/* Распроданный товар остаётся в каталоге, но видно это сразу */
+.look__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 4;
+  margin: 0;
+  padding: 0.45em 0.85em;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.look__wish {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: var(--ink);
+  transition: color var(--ease), transform var(--ease);
+}
+
+.look__frame.is-open .look__wish {
+  color: var(--paper);
+}
+
+.look__wish svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+.look__wish:hover {
+  transform: scale(1.12);
+}
+
+.look__wish.is-active svg {
+  fill: var(--thread-lit);
+  stroke: var(--thread-lit);
+}
+
+/* --- Подпись ------------------------------------------------------------ */
+.look__caption {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem 0.125rem 1.75rem;
+}
+
+.look__name {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+.look__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.look__price {
+  font-family: var(--font-mono);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.look__price del {
+  margin-right: 0.6em;
+  color: var(--ink-38);
+}
+
+.look__sizes {
+  display: flex;
+  gap: 0.55rem;
+  color: var(--ink-38);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color var(--ease);
+}
+
+.look:hover .look__sizes {
+  color: var(--ink-52);
+}
+
+/* --- Вариант «в строку»: избранное, корзина ---------------------------- */
+.look--compact .look__frame {
+  aspect-ratio: 1 / 1;
+}
+
+.look--compact .look__caption {
+  padding-bottom: 1rem;
+}
+
+/* --- Сенсорные экраны --------------------------------------------------- */
+@media (hover: none) {
+  /* Кнопки «На модели» больше нет (просьба заказчицы): кадры листаются
+     свайпом, а точки сразу видны и подсказывают, что кадров несколько */
+  .look__dots {
+    opacity: 1;
+  }
+
+  /* Кружок остаётся мелким, а область нажатия дорастает до 44 px */
+  .look__arrow {
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    background: none;
+  }
+
+  .look__arrow::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    transform: translate(-50%, -50%);
+  }
+
+  .look__arrow svg {
+    position: relative;
+  }
+
+  .look__arrow--prev {
+    left: 4px;
+  }
+
+  .look__arrow--next {
+    right: 4px;
+  }
+
+  /* Полоска остаётся тонкой, но нажимается по всей высоте строки */
+  .look__dots {
+    bottom: 6px;
+    gap: 0;
+  }
+
+  .look__dot {
+    padding: 9px 5px;
+  }
+}
+
+/* На телефоне кадр карточки раньше становился 4:5 — ниже, чем фото (все
+   снимки 3:4), и у модели срезались голова и ноги. Пропорция кадра одна
+   для всех экранов — 3:4, как у самих фото. */

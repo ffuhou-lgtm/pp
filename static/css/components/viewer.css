@@ -1,0 +1,166 @@
+/* ==========================================================================
+   components/viewer.css — фото товара на весь экран (modules/viewer.js)
+
+   Белый фон, как у самой карточки: вещь видна без чужих цветов вокруг.
+   Кадры листаются вбок с примагничиванием к кадру.
+   ========================================================================== */
+
+/* Пока открыто окно, страница под ним не прокручивается */
+html.is-viewing,
+html.is-viewing body {
+  overflow: hidden;
+}
+
+.viewer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.viewer::backdrop {
+  background: var(--paper);
+}
+
+.viewer__track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Свайп листает, двумя пальцами — увеличение */
+  touch-action: pan-x pinch-zoom;
+}
+
+.viewer__track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Увеличили фото — листание выключено, иначе ведёшь мышью и уезжаешь */
+.viewer.is-zoomed .viewer__track {
+  overflow-x: hidden;
+}
+
+.viewer__slide {
+  flex: 0 0 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  scroll-snap-align: center;
+}
+
+.viewer__slide picture {
+  display: contents;
+}
+
+.viewer__slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .viewer__slide img {
+    cursor: zoom-in;
+  }
+
+  .viewer__slide.is-zoomed img {
+    cursor: zoom-out;
+    transform: scale(2);
+  }
+}
+
+.viewer__count {
+  position: absolute;
+  left: 50%;
+  bottom: 1.25rem;
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--ink-52);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.viewer__close,
+.viewer__nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--hairline-strong);
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color var(--ease), opacity var(--ease);
+}
+
+.viewer__close:hover,
+.viewer__nav:hover {
+  border-color: var(--ink);
+}
+
+.viewer__close svg,
+.viewer__nav svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.viewer__close {
+  top: 1rem;
+  right: 1rem;
+}
+
+.viewer__nav {
+  top: 50%;
+  margin-top: -24px;
+}
+
+.viewer__nav--prev {
+  left: 1rem;
+}
+
+.viewer__nav--next {
+  right: 1rem;
+}
+
+.viewer__nav--next svg {
+  transform: scaleX(-1);
+}
+
+.viewer__nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* На сенсорном экране листают пальцем — стрелки только мешают кадру */
+@media (hover: none) {
+  .viewer__nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer__slide img {
+    transition: none;
+  }
+}

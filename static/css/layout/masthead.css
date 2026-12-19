@@ -1,0 +1,203 @@
+/* ==========================================================================
+   layout/masthead.css — шапка
+
+   Композиция взята с референса и совпадает с исходным макетом: имя бренда
+   строго по центру, служебная ссылка слева, действия справа. Держит её
+   волосок снизу, а не тень.
+   ========================================================================== */
+
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  height: var(--header-h);
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+/* Поверх полноэкранного кадра: шапка остаётся на месте при прокрутке,
+   а когда кадр уходит вверх — набирает бумажный фон и волосок, чтобы
+   не висеть белым текстом на белом. */
+.masthead--over {
+  position: fixed;
+  inset: 0 0 auto;
+  background: transparent;
+  color: var(--paper);
+  border-bottom-color: rgba(255, 255, 255, 0.24);
+  transition: background var(--ease), color var(--ease), border-color var(--ease);
+}
+
+.masthead--over.is-solid {
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom-color: var(--hairline-strong);
+}
+
+.masthead--ink {
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+.masthead__inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--header-h);
+  max-width: calc(var(--content-wide) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.masthead__aside {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.6vw, 1.75rem);
+}
+
+.masthead__brand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: clamp(0.9375rem, 1.35vw, 1.25rem);
+  color: inherit;
+  transform: translate(-50%, -50%);
+}
+
+.masthead__tools {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 1.35vw, 1.375rem);
+  margin-left: auto;
+}
+
+.masthead__link {
+  position: relative;
+  padding-block: 0.4em;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: inherit;
+  opacity: 0.75;
+  transition: opacity var(--ease);
+}
+
+.masthead__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--thread-lit);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--ease);
+}
+
+.masthead__link:hover,
+.masthead__link[aria-current="page"] {
+  opacity: 1;
+}
+
+.masthead__link:hover::after,
+.masthead__link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.masthead__tool {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: inherit;
+  opacity: 0.8;
+  transition: opacity var(--ease);
+}
+
+.masthead__tool:hover {
+  opacity: 1;
+}
+
+.masthead__tool svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.masthead__count {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  color: var(--thread);
+}
+
+.masthead--over .masthead__count,
+.masthead--ink .masthead__count {
+  color: var(--thread-lit);
+}
+
+.masthead__burger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: inherit;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  transition: opacity var(--ease);
+}
+
+.masthead__burger:hover {
+  opacity: 0.65;
+}
+
+.masthead__burger-lines {
+  display: grid;
+  gap: 4px;
+  width: 17px;
+}
+
+.masthead__burger-lines i {
+  display: block;
+  height: 1px;
+  background: currentColor;
+}
+
+@media (max-width: 860px) {
+  :root {
+    --header-h: 56px;
+  }
+
+  .masthead__aside {
+    display: none;
+  }
+
+  .masthead__brand {
+    left: var(--gutter);
+    transform: translateY(-50%);
+    font-size: 0.875rem;
+  }
+
+  .masthead__burger > span:not(.masthead__burger-lines) {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .masthead__brand {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+
+  .masthead__tools {
+    gap: 0.75rem;
+  }
+}

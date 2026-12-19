@@ -1,0 +1,449 @@
+/* ==========================================================================
+   components/stage.css — первый экран и баннеры разделов
+
+   На первом экране только кадр и служебная строка внизу: надписей поверх
+   кадра нет, человек и одежда видны целиком.
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  /* Пропорция 1920:900 на мониторе 3440 px давала кадр в 1613 px высотой —
+     первый экран переставал помещаться в экран. Поэтому высота растёт
+     по ширине, но не выше 900 px и не выше самого окна. */
+  width: 100%;
+  aspect-ratio: 1920 / 900;
+  height: clamp(460px, 46.875vw, min(900px, calc(100vh - var(--header-h))));
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.stage__media {
+  position: absolute;
+  inset: 0;
+}
+
+.stage__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+}
+
+/* --- Главная: кадр на весь экран и ролик-заставка -------------------- */
+.stage.stage--film {
+  height: 100vh;
+  height: 100svh;
+  aspect-ratio: auto;
+}
+
+.stage__film,
+.stage__film img,
+.stage__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Первый кадр стоит ровно как ролик — общие сдвиги обложки ему не нужны */
+.stage .stage__film img {
+  object-position: center;
+}
+
+/* Ролик проявляется поверх своего первого кадра, когда действительно пошёл */
+.stage__video {
+  opacity: 0;
+}
+
+.stage__video.is-playing {
+  opacity: 1;
+}
+
+/* Телефон стоя: обложка по центру — иначе человек уходит за край */
+@media (max-aspect-ratio: 3/4) {
+  .stage--film .stage__media > picture img {
+    object-position: 51% center;
+  }
+}
+
+/* Сообщения («Вы вышли из аккаунта») ложатся на кадр под шапкой, а не
+   сдвигают его вниз */
+.page--film .page__main > [role="status"] {
+  position: absolute;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+
+/* Пока идёт заставка, на экране только ролик. Скрипт снимает скрытие по
+   концу ролика или первому действию; анимация — запасной выход, если
+   скрипт не сработал. */
+.page--intro .masthead,
+.page--intro .stage__strip,
+.page--intro .stage__veil {
+  opacity: 0;
+  visibility: hidden;
+  animation: film-reveal 0.8s ease 7s forwards;
+}
+
+.page--intro.is-revealed .masthead,
+.page--intro.is-revealed .stage__strip,
+.page--intro.is-revealed .stage__veil {
+  animation: none;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.8s ease, background var(--ease), color var(--ease),
+    border-color var(--ease);
+}
+
+@keyframes film-reveal {
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page--intro .masthead,
+  .page--intro .stage__strip,
+  .page--intro .stage__veil {
+    animation: none;
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* «Пропустить» — пока идёт заставка. Справа внизу, но выше служебной
+   строки: она появляется, как только человек начал листать, и не должна
+   уйти под кнопку. */
+.stage__skip {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 4.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: rgba(20, 24, 30, 0.28);
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--ease), border-color var(--ease);
+}
+
+.stage__skip[hidden] {
+  display: none;
+}
+
+.stage__skip:hover {
+  color: var(--thread-lit);
+  border-color: currentColor;
+}
+
+.stage__skip svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* Пропустили — ролик гаснет, под ним обложка */
+.stage__film {
+  transition: opacity 0.5s ease;
+}
+
+.stage__film.is-skipped {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+
+@media (max-width: 760px) {
+  .stage__skip {
+    bottom: 7rem;
+  }
+}
+
+/* Лёгкая вуаль снизу: только чтобы служебная строка читалась */
+.stage__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 24, 30, 0.14) 0%,
+    rgba(20, 24, 30, 0) 34%,
+    rgba(20, 24, 30, 0) 58%,
+    rgba(20, 24, 30, 0.52) 100%
+  );
+}
+
+/* Служебная строка внизу кадра: коллекция · сезон · город */
+.stage__strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 clamp(1rem, 2.4vw, 2.5rem);
+  max-width: calc(var(--content-wide) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding: 1.125rem var(--gutter);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.82);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.stage__strip a {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: inherit;
+  transition: color var(--ease);
+}
+
+.stage__strip a:hover {
+  color: var(--thread-lit);
+}
+
+.stage__strip svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* --- Баннер раздела -----------------------------------------------------
+
+   Пропорции держим близко к самой фотографии: узкая полоса срезала бы
+   модель по грудь. При 3.1:1 в кадре остаётся около двух третей снимка,
+   и человек виден целиком.                                              */
+.band-hero {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.85rem;
+  /* Ширину задаём явно: с одной только aspect-ratio предел высоты
+     превращался в предел ширины, и на мониторе 3440 px кадр замирал
+     на 1920 px, прижатый к левому краю. Высоту ограничиваем через
+     height, чтобы пропорция уступала, а ширина оставалась во всю полосу. */
+  width: 100%;
+  aspect-ratio: 1920 / 620;
+  height: clamp(280px, 32.3vw, 620px);
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+}
+
+.band-hero img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+}
+
+/* Кадр и ролик — в рамке не шире 1920 px. На обычном мониторе рамка во
+   всю ширину и ничего не меняет. */
+.band-hero__frame {
+  position: absolute;
+  inset: 0;
+  max-width: 1920px;
+  margin-inline: auto;
+}
+
+/* Подложка для широкого монитора: тот же кадр, размытый и чуть темнее */
+.band-hero__ambient {
+  display: none;
+}
+
+@media (min-width: 1940px) {
+  .band-hero .band-hero__ambient {
+    display: block;
+    filter: blur(48px) brightness(0.8);
+    transform: scale(1.15);
+  }
+
+  /* Края рамки растворяются в подложке, без видимого шва */
+  .band-hero__frame {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+}
+
+/* Затемнение — отдельным слоем поверх картинки и ролика, а не их
+   прозрачностью: полупрозрачное видео на части видеокарт Chromium и Edge
+   рисуют чёрным прямоугольником. На вид то же, что снимок на 55 %. */
+.band-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--ink);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .band-hero {
+    aspect-ratio: 4 / 3;
+    height: auto;
+  }
+
+  .band-hero img,
+  .band-hero .band-hero__video {
+    object-position: center 12%;
+  }
+}
+
+/* Ролик коллекции лежит поверх картинки и непрозрачен: когда он пошёл,
+   картинку под ним не видно. До того он скрыт — первым кадром служит
+   картинка, снятая с того же кадра. Идёт один раз и остаётся на последнем
+   кадре. */
+.band-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;   /* как у картинки: смена не дёргает кадр */
+  opacity: 0;
+}
+
+.band-hero.has-video .band-hero__video {
+  opacity: 1;
+}
+
+.band-hero__eyebrow,
+.band-hero__title {
+  position: relative;
+  z-index: 1;
+}
+
+.band-hero__eyebrow {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.band-hero__eyebrow::before {
+  background: var(--thread-lit);
+}
+
+/* --- Широкий кадр-разделитель ------------------------------------------ */
+.plate {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 7;
+  height: clamp(240px, 43.75vw, 760px);   /* см. .stage: не даём кадру расти без предела */
+  background: var(--surface-sunk);
+}
+
+.plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.plate__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Сверху запас под затемнение: оно начинается выше текста и плавно
+     сходит на нет — подпись читается и на светлом месте кадра */
+  padding: clamp(1.5rem, 9vw, 9rem) var(--gutter) clamp(1.5rem, 3vw, 3rem);
+  background: linear-gradient(to top, rgba(20, 24, 30, 0.74) 0%,
+                                      rgba(20, 24, 30, 0.5) 45%,
+                                      rgba(20, 24, 30, 0) 100%);
+  color: var(--paper);
+}
+
+.plate__caption .display {
+  max-width: 22ch;
+  text-shadow: 0 1px 14px rgba(20, 24, 30, 0.35);
+}
+
+/* «О бренде»: у кадра сверху голова модели — держим её в кадре */
+.plate--about img {
+  object-position: center 18%;
+}
+
+@media (max-width: 760px) {
+  .stage {
+    aspect-ratio: 3 / 4;
+    height: auto;
+    min-height: 0;
+  }
+
+  .stage__media img {
+    object-position: 40% center;
+  }
+
+  .stage__strip a {
+    margin-left: 0;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  /* Кадр 4:3, но подрастает, если подпись в него не помещается: на
+     экранах около 320 px длинный заголовок выходил выше кадра и верх
+     подписи срезался. Картинка и подпись лежат в одной ячейке сетки —
+     высота ячейки берётся по большему из двух. */
+  .plate {
+    display: grid;
+    aspect-ratio: 4 / 3;
+    height: auto;
+    overflow: visible;
+  }
+
+  .plate > picture,
+  .plate__caption {
+    grid-area: 1 / 1;
+  }
+
+  .plate > picture {
+    display: block;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .plate__caption {
+    position: relative;
+    align-self: end;
+  }
+}
+
+/* Служебная строка на узких экранах: мельче и плотнее, чтобы не
+   упиралась в края кадра. */
+@media (max-width: 560px) {
+  .stage__strip {
+    gap: 0.35rem 1rem;
+    padding-block: 0.875rem;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+}

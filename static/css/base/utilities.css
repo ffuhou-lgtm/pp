@@ -1,0 +1,48 @@
+/* ==========================================================================
+   Вспомогательные классы вместо атрибутов style="…"
+
+   Политика безопасности содержимого (SECURE_CSP) запрещает встроенные
+   стили. Отступы и ширины, которые раньше стояли прямо в разметке, теперь
+   здесь. !important повторяет силу атрибута style: тот перебивал любое
+   правило компонента, а обычный класс перебил бы не всегда.
+   ========================================================================== */
+
+.u-block { display: block !important; }
+.u-contents { display: contents !important; }
+.u-static { position: static !important; }
+.u-row { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 1.25rem !important; }
+.u-center { text-align: center !important; }
+
+.u-w-full { width: 100% !important; }
+.u-maxw-none { max-width: none !important; }
+.u-maxw-20ch { max-width: 20ch !important; }
+.u-maxw-26ch { max-width: 26ch !important; }
+.u-maxw-44ch { max-width: 44ch !important; }
+.u-maxw-520 { max-width: 520px !important; }
+.u-maxw-820 { max-width: 820px !important; }
+.u-ratio-4-5 { aspect-ratio: 4 / 5 !important; }
+
+.u-m-0 { margin: 0 !important; }
+.u-m-25-0-1 { margin: 2.5rem 0 1rem !important; }
+.u-mt-075 { margin-top: .75rem !important; }
+.u-mt-09 { margin-top: .9rem !important; }
+.u-mt-1 { margin-top: 1rem !important; }
+.u-mt-125 { margin-top: 1.25rem !important; }
+.u-mt-15 { margin-top: 1.5rem !important; }
+.u-mt-175 { margin-top: 1.75rem !important; }
+.u-mt-2 { margin-top: 2rem !important; }
+.u-mt-25 { margin-top: 2.5rem !important; }
+.u-mt-3 { margin-top: 3rem !important; }
+.u-mb-075 { margin-bottom: .75rem !important; }
+.u-mb-1 { margin-bottom: 1rem !important; }
+.u-mb-15 { margin-bottom: 1.5rem !important; }
+.u-mb-175 { margin-bottom: 1.75rem !important; }
+.u-mb-2 { margin-bottom: 2rem !important; }
+.u-mr-05em { margin-right: .5em !important; }
+.u-pt-075 { padding-top: .75rem !important; }
+.u-pt-15 { padding-top: 1.5rem !important; }
+.u-py-hero { padding-block: clamp(3rem, 8vw, 7rem) !important; }
+
+/* Текст и обводка поверх тёмного кадра на главной */
+.u-on-dark { color: #fff !important; border-color: rgba(255, 255, 255, .4) !important; }
+.u-on-dark-quiet { color: rgba(255, 255, 255, .7) !important; }

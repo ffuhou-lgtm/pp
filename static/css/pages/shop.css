@@ -1,0 +1,551 @@
+/* ==========================================================================
+   pages/shop.css — главная, витрина каталога, поиск
+   ========================================================================== */
+
+/* --- Главная ------------------------------------------------------------ */
+.home-collection {
+  padding-block: clamp(3rem, 5.4vw, 6.5rem);
+}
+
+.home-collection + .home-collection {
+  padding-top: 0;
+}
+
+/* Полоса преимуществ: три коротких факта, разделённых волоском */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--hairline-strong);
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.facts__item {
+  padding: clamp(1.75rem, 3vw, 2.75rem) clamp(1rem, 2vw, 2rem);
+}
+
+.facts__item + .facts__item {
+  border-left: 1px solid var(--hairline-strong);
+}
+
+.facts__value {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.facts__text {
+  color: var(--ink-52);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  max-width: 32ch;
+}
+
+@media (max-width: 760px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts__item + .facts__item {
+    border-left: 0;
+    border-top: 1px solid var(--hairline-strong);
+  }
+}
+
+/* --- Витрина каталога --------------------------------------------------- */
+.catalog-top {
+  padding-block: clamp(1.5rem, 2.6vw, 2.5rem) 0;
+}
+
+.catalog-grid {
+  padding-block: clamp(1.75rem, 3vw, 3rem) clamp(3rem, 6vw, 6rem);
+}
+
+/* --- Карточка товара ---------------------------------------------------- */
+.product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  align-items: start;
+  gap: clamp(1.5rem, 3vw, 4rem);
+  padding-bottom: clamp(3rem, 6vw, 6rem);
+}
+
+.product__gallery {
+  display: grid;
+  gap: var(--gap-col);
+}
+
+.product__shot {
+  position: relative;
+  overflow: hidden;
+  /* Как у фото (1500×2000): в кадре 4:5 срезались голова и ноги модели */
+  aspect-ratio: 3 / 4;
+  background: var(--surface-sunk);
+}
+
+.product__shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Главное фото товара — во весь кадр, как остальные: с полями 6 % на
+   серой подложке фото на модели выглядело в серой рамке */
+.product__shot--contain img {
+  object-fit: cover;
+}
+
+/* Видео товара: кадр как у фото, ролик заполняет его целиком */
+.product__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Пауза — в углу кадра, квадратная, как остальные кнопки поверх кадров */
+.product__video-toggle {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  background: rgba(20, 24, 30, 0.38);
+  color: var(--paper);
+  cursor: pointer;
+  transition: background var(--ease);
+}
+
+.product__video-toggle:hover {
+  background: rgba(20, 24, 30, 0.6);
+}
+
+.product__video-toggle svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+
+.product__video-play,
+.product__video-toggle[aria-pressed="true"] .product__video-pause {
+  display: none;
+}
+
+.product__video-toggle[aria-pressed="true"] .product__video-play {
+  display: inline;
+}
+
+/* Описание справа стоит на месте и листается само, если не влезает в
+   экран: колесо над фото листает фото, над описанием — описание. Раньше
+   оно было приклеено целиком, и низ описания (состав, доставка) был
+   виден только после того, как пролистаешь все фотографии. До конца
+   описания долистали — страница дальше не едет (overscroll-behavior). */
+.product__panel {
+  position: sticky;
+  top: calc(var(--header-h) + 32px);
+  max-height: calc(100vh - var(--header-h) - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-top: clamp(1rem, 2vw, 2rem);
+  padding-bottom: 1rem;
+  /* Запас по бокам, чтобы прокрутка не срезала рамку фокуса у размеров */
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+
+.product__name {
+  margin: 0 0 0.75rem;
+}
+
+.product__price {
+  margin-bottom: 2rem;
+  font-family: var(--font-mono);
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.product__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 1.5rem;
+}
+
+.product__size {
+  min-width: 54px;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-transform: uppercase;
+  transition: border-color var(--ease), background var(--ease), color var(--ease);
+}
+
+.product__size:hover {
+  border-color: var(--ink);
+}
+
+/* Выбранный размер узнаём по самой радиокнопке — подсветка не зависит
+   от скрипта и не разойдётся с тем, что уйдёт в корзину */
+.product__size:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* То же для браузеров без :has() — класс ставит modules/product.js.
+   Отдельным правилом: незнакомый :has() в общем списке выключил бы оба. */
+.product__size.is-picked {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.product__size:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Остаток 0: размер виден, но выбрать его нельзя */
+.product__size--out,
+.product__size--out:hover {
+  border-color: var(--hairline);
+  color: var(--ink-38);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+/* Всё распродано — сразу под ценой */
+.product__stock {
+  margin: -1.25rem 0 2rem;
+  color: var(--ink-52);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.product__note {
+  margin-bottom: 1rem;
+  color: var(--ink-52);
+  font-size: var(--fs-small);
+}
+
+.product__meta {
+  margin-top: 2.5rem;
+}
+
+.product__art {
+  margin-bottom: 1.5rem;
+  color: var(--ink-38);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Кнопка во весь кадр — открывает фото на весь экран (modules/viewer.js) */
+.product__open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.product__open:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+/* Счётчик кадров — только на телефоне, где кадры листаются вбок */
+.product__count {
+  display: none;
+}
+
+/* --- Панель покупки и выбор размера (телефон) -------------------------- */
+.buybar {
+  display: none;
+}
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 80svh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--thread-lit);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.sheet[open] {
+  animation: sheet-in 0.25s ease;
+}
+
+.sheet::backdrop {
+  background: var(--scrim);
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.sheet__body {
+  padding: 1.25rem var(--gutter) calc(1.75rem + env(safe-area-inset-bottom));
+}
+
+.sheet__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.sheet__top .label {
+  margin: 0;
+}
+
+.sheet__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -0.75rem;
+  color: var(--ink);
+}
+
+.sheet__close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.sheet__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 1.5rem;
+}
+
+.sheet__sizes .product__size {
+  min-height: 48px;
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open] {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .product {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product__panel {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Кадры — одной лентой во всю ширину экрана, листаются вбок. До цены
+     и размеров больше не нужно пролистывать все фотографии. */
+  .product__media {
+    position: relative;
+    margin-inline: calc(var(--gutter) * -1);
+  }
+
+  .product__gallery {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .product__gallery::-webkit-scrollbar {
+    display: none;
+  }
+
+  .product__gallery > .product__shot {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+
+  .product__count {
+    display: block;
+    position: absolute;
+    left: var(--gutter);
+    bottom: 0.75rem;
+    z-index: 2;
+    margin: 0;
+    padding: 0.3em 0.6em;
+    background: rgba(255, 255, 255, 0.86);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.1em;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  /* Панель покупки внизу экрана; кнопка в форме тогда не нужна */
+  .buybar:not([hidden]) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 90;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.625rem var(--gutter) calc(0.625rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--hairline);
+    background: var(--paper);
+  }
+
+  .has-buybar {
+    padding-bottom: 76px;
+  }
+
+  .has-buybar .product__panel form .btn--block {
+    display: none;
+  }
+
+  .buybar__size {
+    flex: 0 0 auto;
+    display: grid;
+    align-content: center;
+    gap: 0.15rem;
+    min-width: 7.5rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--hairline-strong);
+    text-align: left;
+  }
+
+  .buybar__label {
+    color: var(--ink-52);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .buybar__value {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    font-weight: 500;
+  }
+
+  .buybar__value::after {
+    content: " ▴";
+    color: var(--ink-38);
+  }
+
+  .buybar__add {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 1rem;
+  }
+
+  .buybar__out {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: 1rem 0;
+    color: var(--ink-52);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.1em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+}
+
+/* Пустая витрина: когда фильтр ничего не нашёл или раздел ещё не собран */
+.catalog-empty {
+  padding-block: clamp(3rem, 7vw, 6rem);
+  color: var(--ink-52);
+  font-size: var(--fs-lead);
+  font-weight: 300;
+  text-align: center;
+}
+
+/* --- Сортировка на витрине ------------------------------------------------
+   В статической версии это была своя раскрывашка на JS. На Django выбор
+   уходит формой, поэтому здесь обычный <select> — но выглядеть он должен
+   так же тихо, как остальная служебная строка. */
+.toolbar__side {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 1.75rem);
+  margin-left: auto;
+}
+
+.toolbar__count {
+  color: var(--ink-38);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.toolbar__sort select {
+  appearance: none;
+  padding: 0.45rem 1.75rem 0.45rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--hairline-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  /* стрелка нарисована фоном: своя, а не системная */
+  /* файлом, а не data:-адресом: картинки data: политика безопасности не пускает */
+  background-image: url("../../img/icons/chevron-down.svg");
+  background-repeat: no-repeat;
+  background-position: right 0.25rem center;
+  background-size: 10px 6px;
+  transition: border-color var(--ease);
+}
+
+.toolbar__sort select:hover,
+.toolbar__sort select:focus-visible {
+  border-bottom-color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .toolbar__side {
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+  }
+}

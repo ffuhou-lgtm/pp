@@ -1,0 +1,416 @@
+/* ==========================================================================
+   components/form.css
+
+   Поле — строка с волоском снизу, без рамки-коробки: ближе к бланку
+   заказа, чем к веб-форме. Подпись всегда видна, поэтому её набирают
+   служебной гарнитурой и не прячут в плейсхолдер.
+   ========================================================================== */
+
+.form {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1.75rem;
+}
+
+.form__actions {
+  display: grid;
+  justify-items: start;
+  gap: 1.125rem;
+  margin-top: 0.75rem;
+}
+
+.field {
+  display: block;
+}
+
+.field__label {
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--ink-52);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.field__control {
+  display: block;
+  width: 100%;
+  padding: 0 0 0.65rem;
+  border: 0;
+  border-bottom: 1px solid var(--hairline-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color var(--ease);
+}
+
+.field__control:focus {
+  border-bottom-color: var(--thread);
+}
+
+.field__control::placeholder {
+  color: var(--ink-38);
+}
+
+.field__control:user-invalid {
+  border-bottom-color: var(--ink);
+}
+
+textarea.field__control {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.field--select {
+  position: relative;
+}
+
+.field--select::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 1.05rem;
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid var(--ink-52);
+  border-bottom: 1px solid var(--ink-52);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.field--select .field__control {
+  appearance: none;
+  padding-right: 22px;
+}
+
+.field__hint {
+  margin-top: 0.5rem;
+  color: var(--ink-38);
+  font-size: var(--fs-small);
+}
+
+/* --- Флажок ------------------------------------------------------------- */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+.check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.check__box {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  border: 1px solid var(--ink-38);
+  transition: border-color var(--ease), background var(--ease);
+}
+
+.check__box::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border-left: 1.4px solid var(--paper);
+  border-bottom: 1.4px solid var(--paper);
+  transform: rotate(-45deg) scale(0);
+  transition: transform var(--ease);
+}
+
+.check input:checked + .check__box {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.check input:checked + .check__box::after {
+  transform: rotate(-45deg) scale(1);
+}
+
+.check input:focus-visible + .check__box {
+  outline: 2px solid var(--thread-lit);
+  outline-offset: 2px;
+}
+
+/* --- Выбор варианта: доставка, оплата ---------------------------------- */
+.choice {
+  position: relative;
+  display: block;
+  padding: 1.35rem 1.5rem;
+  border: 1px solid var(--hairline-strong);
+  cursor: pointer;
+  transition: border-color var(--ease);
+}
+
+.choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.choice__body {
+  display: flex;
+  align-items: center;
+  gap: 1.125rem;
+}
+
+.choice__mark {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--ink-38);
+  border-radius: 50%;
+  transition: border-color var(--ease);
+}
+
+.choice__mark::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--thread);
+  transform: scale(0);
+  transition: transform var(--ease);
+}
+
+.choice:has(input:checked) {
+  border-color: var(--ink);
+}
+
+.choice:has(input:checked) .choice__mark {
+  border-color: var(--ink);
+}
+
+.choice input:checked ~ .choice__body .choice__mark::after {
+  transform: scale(1);
+}
+
+.choice__title {
+  display: block;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.choice__note {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--ink-52);
+  font-size: var(--fs-small);
+}
+
+.choice__price {
+  margin-left: auto;
+  color: var(--thread);
+  font-family: var(--font-mono);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.choice__media {
+  margin-left: auto;
+}
+
+.choice__media img {
+  height: 20px;
+  width: auto;
+}
+
+/* --- Строка поиска ------------------------------------------------------ */
+.searchline {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--ink);
+}
+
+.searchline svg {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+
+.searchline input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 1.6vw, 1.375rem);
+  font-weight: 300;
+  outline: none;
+}
+
+.searchline input::placeholder {
+  color: var(--ink-38);
+}
+
+/* --- Ошибки ---------------------------------------------------------------
+   Красного в палитре нет и заводить его ради ошибок не стоит: три цвета
+   — это условие заказчика. Ошибку показываем тем же способом, что и
+   остальные служебные подписи, но в полную силу чернил и с волоском
+   сбоку — глаз находит её сразу, а страница не начинает кричать. */
+
+.field__error {
+  display: block;
+  margin-top: 0.55rem;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+
+.field__error::before {
+  content: "→ ";
+  color: var(--thread);
+}
+
+/* Поле, которое сервер завернул, помечаем так же, как браузер помечает
+   незаполненное: соседний селектор, а не отдельный вид ошибки. */
+.field:has(.field__error) .field__control {
+  border-bottom-color: var(--ink);
+}
+
+.note {
+  margin: 0 0 0.5rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 2px solid var(--thread);
+  background: var(--surface-sunk);
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* --- Плашки под полем ---------------------------------------------------
+   «Напишите нам»: заказы покупателя под полем «Тема». Нажатие вписывает
+   заказ в тему. Блок прижат к своему полю — общий шаг формы для него велик. */
+.picks {
+  margin-top: -0.85rem;
+}
+
+.picks__label {
+  margin: 0 0 0.6rem;
+  color: var(--ink-52);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.picks__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 44 пикселя в высоту: по плашке попадают пальцем с телефона */
+.picks__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--fs-data);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color var(--ease), background-color var(--ease);
+}
+
+.picks__item:hover {
+  border-color: var(--ink);
+}
+
+.picks__item.is-on {
+  border-color: var(--thread);
+  background: var(--surface-sunk);
+}
+
+.picks__date {
+  color: var(--ink-52);
+  font-family: var(--font-sans);
+}
+
+/* --- Поле пароля с глазком ----------------------------------------------
+   Кнопка «показать пароль» лежит поверх правого края поля. 44 пикселя —
+   чтобы попадать пальцем; текст в поле до неё не доходит. */
+.field__secret {
+  position: relative;
+}
+
+.field__secret .field__control {
+  padding-right: 2.75rem;
+}
+
+.field__reveal {
+  position: absolute;
+  top: 50%;
+  right: -0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: -1.65rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-52);
+  cursor: pointer;
+  transition: color var(--ease);
+}
+
+.field__reveal:hover,
+.field__reveal[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.field__reveal svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* Перечёркнутый глаз — когда пароль виден */
+.field__reveal-off {
+  display: none;
+}
+
+.field__reveal[aria-pressed="true"] .field__reveal-off {
+  display: inline;
+}
+

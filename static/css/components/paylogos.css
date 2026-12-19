@@ -1,0 +1,49 @@
+/* ==========================================================================
+   components/paylogos.css — значки платёжных систем
+
+   Требование банка-эквайера: Visa, Mastercard, Мир и СБП на главной и на
+   странице оплаты. Каждый значок — на белой плашке: часть логотипов с
+   белым фоном, часть с прозрачным, а в подвале фон тёмный.
+   ========================================================================== */
+
+.paylogos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paylogos li {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 4px 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.paylogos img {
+  display: block;
+  width: auto;
+  height: 28px;
+}
+
+/* В подвале — справа в строке с правовыми ссылками */
+.colophon__pay {
+  margin-left: auto;
+}
+
+.colophon__pay .paylogos li {
+  border-color: transparent;
+}
+
+@media (max-width: 760px) {
+  .colophon__pay {
+    margin-left: 0;
+    width: 100%;
+  }
+}

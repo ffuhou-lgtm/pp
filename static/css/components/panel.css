@@ -1,0 +1,379 @@
+/* ==========================================================================
+   components/panel.css — панель поиска, панель сортировки, крошки, аккордеон
+   ========================================================================== */
+
+/* --- Поиск под шапкой --------------------------------------------------- */
+.searchpanel {
+  position: fixed;
+  top: var(--header-h);
+  left: 0;
+  right: 0;
+  z-index: var(--z-header);
+  padding: clamp(1.75rem, 3vw, 3rem) 0 clamp(2.5rem, 4vw, 4rem);
+  background: var(--paper);
+  border-bottom: 1px solid var(--hairline-strong);
+  transform: translateY(-8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--ease), transform var(--ease), visibility var(--ease);
+}
+
+.searchpanel.is-open {
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.searchpanel__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+}
+
+.searchpanel__form .searchline {
+  flex: 1 1 auto;
+}
+
+.searchpanel__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 220px) minmax(0, 1fr);
+  gap: 2rem 3rem;
+  margin-top: clamp(2rem, 3.4vw, 3.25rem);
+}
+
+.searchpanel__block h2 {
+  margin: 0 0 1.125rem;
+}
+
+.searchpanel__list {
+  display: grid;
+  gap: 0.7rem;
+  font-size: var(--fs-body);
+}
+
+.searchpanel__list a:hover {
+  color: var(--thread);
+}
+
+.searchpanel__clear {
+  margin-left: 0.75rem;
+  color: var(--ink-38);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.searchpanel__clear:hover {
+  color: var(--thread);
+}
+
+@media (max-width: 860px) {
+  .searchpanel__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .searchpanel__block--wide {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 520px) {
+  .searchpanel__cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .searchpanel__block--wide {
+    grid-column: span 1;
+  }
+
+  .searchpanel__form {
+    flex-wrap: wrap;
+  }
+}
+
+/* --- Панель управления витриной ---------------------------------------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.toolbar__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  font-size: var(--fs-small);
+}
+
+.toolbar__tag {
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--ease), color var(--ease);
+}
+
+.toolbar__tag:hover,
+.toolbar__tag.is-active {
+  border-bottom-color: var(--thread-lit);
+  color: var(--thread);
+}
+
+.toolbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-left: auto;
+}
+
+.toolbar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  transition: color var(--ease);
+}
+
+.toolbar__btn:hover {
+  color: var(--thread);
+}
+
+.toolbar__btn svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.toolbar__count {
+  color: var(--ink-38);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Выпадающий список сортировки */
+.dropdown {
+  position: relative;
+}
+
+.dropdown__menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 20;
+  display: none;
+  min-width: 232px;
+  padding: 0.5rem 0;
+  background: var(--paper);
+  border: 1px solid var(--hairline-strong);
+}
+
+.dropdown__menu.is-open {
+  display: block;
+}
+
+.dropdown__item {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 1.25rem;
+  font-size: var(--fs-small);
+  text-align: left;
+  transition: color var(--ease);
+}
+
+.dropdown__item:hover {
+  color: var(--thread);
+}
+
+/* --- Крошки и шапка страницы -------------------------------------------- */
+.crumbs {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--ink-38);
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 0.5em;
+}
+
+.crumbs a:hover {
+  color: var(--thread);
+}
+
+.pagehead {
+  padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(1.25rem, 2.2vw, 2rem);
+}
+
+.pagehead__title {
+  margin-top: 0.9rem;
+}
+
+.pagehead__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pagehead__back svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* --- Аккордеон ---------------------------------------------------------- */
+.fold {
+  border-top: 1px solid var(--hairline-strong);
+}
+
+.fold__item {
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.fold__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.25rem 0;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.fold__trigger::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform var(--ease);
+}
+
+.fold__trigger[aria-expanded="true"]::after {
+  transform: rotate(225deg) translate(-2px, -2px);
+}
+
+.fold__panel {
+  padding-bottom: 1.5rem;
+  font-size: var(--fs-small);
+  line-height: 1.75;
+}
+
+.fold__panel[hidden] {
+  display: none;
+}
+
+.fold__panel ul {
+  display: grid;
+  gap: 0.35rem;
+}
+
+/* --- Страницы витрины --------------------------------------------------- */
+.pager {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin-top: clamp(2.5rem, 4vw, 4rem);
+}
+
+.pager a,
+.pager span {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding-inline: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+  transition: color var(--ease), border-color var(--ease);
+  border-bottom: 1px solid transparent;
+}
+
+.pager a:hover {
+  color: var(--thread);
+  border-bottom-color: var(--thread-lit);
+}
+
+.pager [aria-current="page"] {
+  border-bottom-color: var(--ink);
+}
+
+/* --- Сводка заказа ------------------------------------------------------ */
+.summary {
+  position: sticky;
+  top: calc(var(--header-h) + 24px);
+  padding: clamp(1.5rem, 2vw, 2rem);
+  border: 1px solid var(--hairline-strong);
+}
+
+.summary__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.55rem;
+  font-size: var(--fs-small);
+}
+
+.summary__row dt,
+.summary__row dd {
+  margin: 0;
+}
+
+.summary__row dd {
+  font-family: var(--font-mono);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.summary__row--total {
+  padding-bottom: 1rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.summary__row--total dt {
+  font-size: var(--fs-body);
+}
+
+.summary__row--total dd {
+  font-size: 1.0625rem;
+}
+
+.summary__action {
+  margin-top: 1.75rem;
+}
+
+@media (max-width: 900px) {
+  .summary {
+    position: static;
+  }
+}

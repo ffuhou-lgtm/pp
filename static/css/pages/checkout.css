@@ -1,0 +1,424 @@
+/* ==========================================================================
+   pages/checkout.css — корзина, оформление, личный кабинет
+   ========================================================================== */
+
+.cart {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: clamp(2rem, 3.4vw, 3.5rem);
+  padding-block: clamp(2rem, 3.4vw, 3.5rem) clamp(3rem, 6vw, 6rem);
+}
+
+.cart__list {
+  border-top: 1px solid var(--hairline-strong);
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: 1.25rem 2rem;
+  padding-block: 1.75rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.cart-line__media {
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: var(--surface-sunk);
+}
+
+.cart-line__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cart-line__title {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-body);
+  font-weight: 400;
+}
+
+.cart-line__meta {
+  color: var(--ink-52);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.cart-line__tools {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.cart-line__drop {
+  color: var(--ink-38);
+  transition: color var(--ease);
+}
+
+.cart-line__drop:hover {
+  color: var(--ink);
+}
+
+.cart-line__drop svg {
+  width: 16px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+.cart-line__sum {
+  align-self: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cart-empty {
+  padding-block: clamp(3rem, 8vw, 7rem);
+  text-align: center;
+}
+
+/* --- Шаги оформления ---------------------------------------------------- */
+.step + .step {
+  margin-top: clamp(2.5rem, 4vw, 3.75rem);
+}
+
+.step__head {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.step__num {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--ink-38);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+}
+
+.step__title {
+  margin: 0;
+}
+
+.checkout-notice {
+  padding: 1.125rem 1.375rem;
+  border: 1px solid var(--hairline-strong);
+  font-size: var(--fs-small);
+}
+
+.pay-list {
+  display: grid;
+  gap: 8px;
+}
+
+/* --- Личный кабинет ----------------------------------------------------- */
+.account {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 4vw, 5rem);
+  padding-bottom: clamp(3rem, 7vw, 7rem);
+}
+
+.account-nav {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.5rem;
+}
+
+.account-nav__link {
+  display: block;
+  /* «Выйти» — кнопка формы, а не ссылка: браузер центрует текст в
+     кнопках, и она одна вылезала бы из ряда. */
+  width: 100%;
+  padding: 0.6rem 0;
+  text-align: left;
+  color: var(--ink-52);
+  font-size: var(--fs-small);
+  transition: color var(--ease);
+}
+
+.account-nav__link:hover {
+  color: var(--ink);
+}
+
+.account-nav__link[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.account-nav__out {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--thread);
+}
+
+.account__panel {
+  max-width: 520px;
+}
+
+.account__panel--wide {
+  max-width: none;
+}
+
+.account__empty {
+  padding-block: 1rem 2rem;
+  color: var(--ink-52);
+}
+
+/* Карточка адреса */
+.addr {
+  max-width: 620px;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.addr + .addr {
+  margin-top: 1.5rem;
+}
+
+.addr__title {
+  margin: 0 0 0.5rem;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.addr__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+/* Заказ */
+.order {
+  max-width: 860px;
+  border: 1px solid var(--hairline-strong);
+}
+
+.order + .order {
+  margin-top: 0.75rem;
+}
+
+.order__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  width: 100%;
+  padding: 1.125rem 1.375rem;
+  text-align: left;
+}
+
+.order__head::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--ease);
+}
+
+.order__head[aria-expanded="true"]::after {
+  transform: rotate(45deg);
+}
+
+.order__thumbs {
+  display: flex;
+  gap: 6px;
+  padding: 0 1.375rem 1.25rem;
+}
+
+.order__thumbs img {
+  width: 42px;
+  height: 56px;
+  object-fit: cover;
+  background: var(--surface-sunk);
+}
+
+.order__body {
+  padding: 0 1.375rem 1.5rem;
+  font-size: var(--fs-small);
+  line-height: 1.9;
+}
+
+.order__rows {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.75rem;
+}
+
+.order__row {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.order__row dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Избранное */
+.wish-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  padding-block: 1rem 2rem;
+  font-size: var(--fs-small);
+}
+
+.wish-tabs__item {
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--ease);
+}
+
+.wish-tabs__item.is-active {
+  border-bottom-color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .cart {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .account {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .cart-line {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .cart-line__sum,
+  .stepper {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* --- Список позиций в сводке ---------------------------------------------
+   Название слева, сумма справа. Без этого «× 1» и цена слипались в
+   «× 12 450 ₽», и строка читалась как одно число. */
+.summary__items {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.summary__items li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.summary__items span {
+  flex: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Галочка согласия с офертой над кнопкой подтверждения (требование банка) */
+.summary__offer {
+  margin: 1.25rem 0 0.75rem;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.summary__action .btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Квитанция об оплате */
+.receipt {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: var(--fs-small);
+}
+
+.receipt div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--ink-08);
+}
+
+.receipt dt {
+  color: var(--ink-52);
+}
+
+.receipt dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* Страница оплаты: кнопка карты, значки рядом с ней, кнопка СБП */
+.pay-actions {
+  display: grid;
+  gap: 0.875rem;
+}
+
+/* Вход в панель по коду (shop/account/admin_code.html) */
+.twofactor__steps {
+  margin: 0 0 1.5rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+  color: var(--ink-70);
+  line-height: 1.6;
+}
+
+.twofactor__qr {
+  display: inline-block;
+  margin-bottom: 1rem;
+  border: 1px solid var(--ink-15);
+  line-height: 0;
+}
+
+.twofactor__qr svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.twofactor__secret {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  word-break: break-all;
+}

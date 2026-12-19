@@ -1,0 +1,231 @@
+/* ==========================================================================
+   base/typography.css
+
+   Одна гарнитура ведёт весь сайт, как на референсе: разница между
+   заголовком и подписью — это вес и трекинг, а не смена шрифта.
+
+     .display  — Onest 200, крупно, трекинг отрицательный, регистр обычный
+     body      — Onest 400
+     .label    — Onest 600, капслок, трекинг положительный, мелко
+     .data     — JetBrains Mono, цифры: цены, артикулы, размеры
+
+   Капслоком набираются только служебные подписи. Заголовки живут
+   в обычном регистре: так они читаются дороже и не кричат.
+   ========================================================================== */
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+/* --- Заголовки ---------------------------------------------------------- */
+.display {
+  margin: 0;
+  font-size: var(--fs-d1);
+  font-weight: 200;
+  line-height: 1.06;
+  letter-spacing: var(--ls-display);
+}
+
+.display--2 {
+  font-size: var(--fs-d2);
+  line-height: 1.12;
+}
+
+.display--3 {
+  font-size: var(--fs-d3);
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+/* Имя бренда */
+.wordmark {
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.wordmark b {
+  font-weight: 600;
+}
+
+/* --- Служебные подписи -------------------------------------------------- */
+.label {
+  display: inline-block;
+  margin: 0;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.label--muted {
+  color: var(--ink-52);
+}
+
+.label--thread {
+  color: var(--thread);
+}
+
+/* Служебная строка с золотым волоском слева */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  margin: 0;
+  color: var(--ink-52);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 20px;
+  height: 1px;
+  background: var(--thread-lit);
+}
+
+.eyebrow--bare::before {
+  display: none;
+}
+
+/* --- Цифры -------------------------------------------------------------- */
+.data {
+  font-family: var(--font-mono);
+  font-size: var(--fs-data);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.data--sm {
+  font-size: var(--fs-micro);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* --- Текстовые утилиты -------------------------------------------------- */
+.lead {
+  font-size: var(--fs-lead);
+  font-weight: 300;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+
+.muted {
+  color: var(--ink-52);
+}
+
+.dim {
+  color: var(--ink-38);
+}
+
+.accent {
+  color: var(--thread);
+}
+
+.small {
+  font-size: var(--fs-small);
+  line-height: 1.65;
+}
+
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ink-15);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: text-decoration-color var(--ease), color var(--ease);
+}
+
+.link:hover {
+  color: var(--thread);
+  text-decoration-color: var(--thread-lit);
+}
+
+/* Ссылка-действие: капслок с волоском снизу */
+.link-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  padding-bottom: 0.4em;
+  border-bottom: 1px solid var(--ink-15);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  transition: border-color var(--ease), color var(--ease);
+}
+
+.link-action:hover {
+  border-color: var(--thread-lit);
+  color: var(--thread);
+}
+
+.link-action svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 50%;
+  z-index: 1000;
+  padding: 0.75rem 1.5rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  transform: translateX(-50%);
+  transition: top var(--ease);
+}
+
+.skip-link:focus {
+  top: 0;
+}

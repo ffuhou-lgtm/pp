@@ -1,0 +1,298 @@
+/* ==========================================================================
+   components/drawer.css — боковые панели: меню, вход, контакты, фильтры
+   ========================================================================== */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-scrim);
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--ease), visibility var(--ease);
+}
+
+.scrim.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: var(--z-drawer);
+  display: flex;
+  flex-direction: column;
+  width: min(var(--drawer-w), 100vw);
+  height: 100svh;
+  padding: 1.5rem clamp(1.25rem, 3vw, 3rem) 2.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  border-left: 1px solid var(--thread-lit);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform var(--stitch), visibility var(--stitch);
+}
+
+.drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.drawer__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.drawer__title {
+  margin: 0 0 0.75rem;
+}
+
+.drawer__lead {
+  margin-bottom: 2rem;
+  color: var(--ink-52);
+  font-size: var(--fs-small);
+  line-height: 1.65;
+}
+
+.drawer__body {
+  flex: 1 0 auto;
+}
+
+.drawer__foot {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--ink-38);
+  font-size: var(--fs-micro);
+  line-height: 1.7;
+}
+
+.drawer__foot a {
+  color: var(--ink-52);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.drawer__foot a:hover {
+  color: var(--thread);
+}
+
+/* --- Главное меню ------------------------------------------------------- */
+.mainnav {
+  display: grid;
+}
+
+.mainnav__link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-sans);
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  transition: color var(--ease), border-color var(--ease);
+}
+
+.mainnav__link:hover {
+  color: var(--thread);
+  border-bottom-color: var(--thread-lit);
+}
+
+.mainnav__count {
+  color: var(--ink-38);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.mainnav--service {
+  margin-top: 2.5rem;
+}
+
+.mainnav--service .mainnav__link {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.mainnav--minor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+.mainnav--minor .mainnav__link {
+  padding: 0;
+  border: 0;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+/* --- Контакты ----------------------------------------------------------- */
+.contact-rows {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.contact-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.contact-row svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 1.3;
+}
+
+.contact-row__label {
+  grid-column: 2;
+  color: var(--ink-38);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.contact-row__value {
+  grid-column: 2;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  font-style: normal;
+}
+
+/* --- Фильтры ------------------------------------------------------------ */
+.filters {
+  display: grid;
+}
+
+.filters__group {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.filters__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1.125rem 0;
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.filters__toggle::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform var(--ease);
+}
+
+.filters__toggle[aria-expanded="true"]::after {
+  transform: rotate(225deg) translate(-2px, -2px);
+}
+
+.filters__panel {
+  padding-bottom: 1.5rem;
+}
+
+.filters__panel[hidden] {
+  display: none;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+.swatch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.swatch__chip {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--hairline-strong);
+  outline-offset: 2px;
+}
+
+.swatch input:checked + .swatch__chip {
+  outline: 1px solid var(--thread);
+}
+
+.swatch__count {
+  color: var(--ink-38);
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+}
+
+.optionlist {
+  display: grid;
+  gap: 1.125rem;
+}
+
+.optionlist button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: var(--fs-body);
+  text-align: left;
+  transition: color var(--ease);
+}
+
+.optionlist button:hover,
+.optionlist button[aria-pressed="true"] {
+  color: var(--thread);
+}
+
+.optionlist button[aria-pressed="true"]::after {
+  content: "";
+  width: 16px;
+  height: 1px;
+  background: var(--thread-lit);
+}
+
+@media (max-width: 520px) {
+  .drawer {
+    padding-inline: 1.125rem;
+  }
+}
