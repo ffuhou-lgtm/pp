@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% comment %}Тот же шаблон, что в Django, плюс скрипт, который не даёт
+потерять набранное: продлевает подтверждение панели, пока на странице
+работают, и проверяет его перед отправкой формы (static/admin/keepalive.js).
+Стоит в блоке blockbots: его, в отличие от extrahead, дочерние шаблоны
+не переопределяют.{% endcomment %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block blockbots %}{{ block.super }}
+{% if has_permission %}
+<link rel="stylesheet" href="{% static 'admin/keepalive.css' %}">
+<script src="{% static 'admin/keepalive.js' %}" defer
+        data-ping="{% url 'admin:keepalive' %}" data-enter="{% url 'shop:admin_enter' %}"></script>
+{% endif %}
+{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header|default:_('Django administration') }}</a></div>
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

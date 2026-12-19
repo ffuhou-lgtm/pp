@@ -1,0 +1,31 @@
+{% extends "admin/base_site.html" %}
+{% comment %}Возврат денег через банк (OrderAdmin.bank_refund). Отправка необратима:
+деньги уходят покупателю сразу, поэтому на странице только сумма и примечание.{% endcomment %}
+
+{% block content %}
+<div id="content-main">
+  <p>Заказ <a href="{{ карточка }}">{{ order.number }}</a>, оплачен на {{ order.total|floatformat:"-2" }} ₽.
+    Уже вернули: {{ вернули }}. Можно вернуть ещё: <b>{{ остаток }}</b>.</p>
+  {% if заявка %}<p>По заявке на возврат: к возврату {{ заявка.amount|floatformat:"-2" }} ₽. Удержание за пересылку вычтите из суммы сами и укажите в примечании.</p>{% endif %}
+  <p>Деньги уйдут тем же путём, каким покупатель платил. Отменить возврат будет нельзя.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="seen" value="{{ seen }}">
+    {% if заявка %}<input type="hidden" name="return_request" value="{{ заявка.pk }}">{% endif %}
+    <div class="form-row">
+      <label for="id_amount" class="required">Сумма возврата, ₽:</label>
+      <input id="id_amount" type="text" name="amount" value="{{ сумма }}" inputmode="decimal" required>
+    </div>
+    <div class="form-row">
+      <label for="id_note">Примечание:</label>
+      <input id="id_note" type="text" name="note" value="{{ note }}" maxlength="300" size="60"
+             placeholder="за вычетом пересылки 490 ₽ (п. 7.10 оферты)">
+    </div>
+    <div class="submit-row">
+      <input type="submit" class="default" value="Вернуть деньги покупателю">
+      <a class="closelink" href="{{ карточка }}">Отмена</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

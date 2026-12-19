@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% comment %}
+Страница, которую видит тот, кто восемь раз подряд ошибся паролем.
+Разметка — как у admin/login.html, чтобы окно выглядело так же.
+Ограничение — ShopAdminSite.login в main/admin_site.py.
+{% endcomment %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/css/login.css' %}" {% csp_nonce_attr %}>{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p class="errornote">Слишком много неудачных попыток входа.</p>
+  <p>Вход с этого адреса закрыт на {{ minutes }} минут — так защищается пароль от подбора.</p>
+  <p>Потом попробуйте снова и проверьте раскладку клавиатуры и Caps Lock.
+     Если пароль забыт, попросите разработчика задать новый.</p>
+</div>
+{% endblock %}

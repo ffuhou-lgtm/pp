@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Страница не найдена — GOLDENTOMORROW{% endblock %}
+{% block og_title %}404{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="notfound">
+  <p class="eyebrow eyebrow--bare">Ошибка 404</p>
+  <p class="notfound__code">404</p>
+  <h1 class="display">Такой страницы нет</h1>
+  <p class="lead muted u-maxw-44ch">
+    Возможно, вещь уже разобрали или ссылка устарела. Загляните в каталог.
+  </p>
+  <p class="notfound__actions">
+    <a class="btn" href="{% url 'shop:catalog' %}">В каталог</a>
+    <a class="btn btn--ghost" href="{% url 'shop:home' %}">На главную</a>
+  </p>
+</div>
+
+{% endblock %}

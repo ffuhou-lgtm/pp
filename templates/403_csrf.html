@@ -1,0 +1,20 @@
+{% load static %}{% comment %} Показывается, когда форма отправлена без токена или с устаревшим:
+   чаще всего страница просто пролежала открытой слишком долго. {% endcomment %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Форма устарела — GOLDENTOMORROW</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="{% static 'css/error.css' %}">
+</head>
+<body>
+  <div>
+    <h1>Форма устарела</h1>
+    <p>Страница пролежала открытой слишком долго, и защитный код перестал
+       действовать. Откройте её заново и повторите — данные не потерялись.</p>
+    <a href="/">На главную</a>
+  </div>
+</body>
+</html>

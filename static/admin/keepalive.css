@@ -1,0 +1,41 @@
+/* Предупреждения панели и кнопки на время отправки — static/admin/keepalive.js */
+
+/* Закреплено у верхнего края окна, а не sticky: в админке body высотой ровно
+   в экран, и «липкий» блок уезжал бы вверх вместе с длинной формой */
+.shop-expired {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  margin: 0;
+  padding: 14px 20px;
+  border-bottom: 2px solid #b3261e;
+  background: #fff4f2;
+  color: #5c1410;
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.shop-expired:focus {
+  outline: 3px solid #b3261e;
+  outline-offset: -3px;
+}
+
+.shop-expired strong {
+  display: block;
+}
+
+.shop-expired a {
+  color: #8c1d18;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* Форма отправляется: кнопки показывают, что нажатие принято */
+.shop-busy input[type="submit"],
+.shop-busy button[type="submit"] {
+  opacity: 0.55;
+  cursor: progress;
+}

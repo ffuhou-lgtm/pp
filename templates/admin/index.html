@@ -1,0 +1,157 @@
+{% extends "admin/index.html" %}
+{% load static %}
+{% comment %}
+Главная админки: крупные кнопки действий, счётчики и последние товары.
+Под ними остаётся стандартный список разделов — ничего не теряется.
+Данные для счётчиков готовит ShopAdminSite.index в main/admin_site.py.
+Кнопки показываются только тем, у кого есть право на действие.
+{% endcomment %}
+
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'admin/shop.css' %}" {% csp_nonce_attr %}>{% endblock %}
+
+{% block content %}
+<div class="shop-dash">
+  {% if no_orders_email %}
+  <p class="shop-warning">
+    <strong>Письма о новых заказах никуда не уходят</strong> — в настройках магазина не указана почта для заказов.
+    {% if perms.main.change_shopsettings %}<a href="{% url 'admin:main_shopsettings_changelist' %}">Указать почту</a>{% endif %}
+  </p>
+  {% endif %}
+
+  {% if new_orders is not None or new_returns is not None %}
+  <ul class="shop-stats">
+    {% if new_orders is not None %}
+    <li{% if new_orders %} class="is-warn"{% endif %}>
+      <a href="{% url 'admin:main_order_changelist' %}?status__exact=new">
+        <b>{{ new_orders }}</b> новых заказов
+      </a>
+    </li>
+    {% endif %}
+    {% if new_returns is not None %}
+    <li{% if new_returns %} class="is-warn"{% endif %}>
+      <a href="{% url 'admin:main_returnrequest_changelist' %}?status__exact=new">
+        <b>{{ new_returns }}</b> заявок на возврат
+      </a>
+    </li>
+    {% if overdue_returns %}
+    <li class="is-warn">
+      <a href="{% url 'admin:main_returnrequest_changelist' %}?overdue=yes">
+        <b>{{ overdue_returns }}</b> возвратов просрочено по оферте
+      </a>
+    </li>
+    {% endif %}
+    {% endif %}
+  </ul>
+  {% endif %}
+
+  <div class="shop-actions">
+    {% if perms.main.add_product %}
+    <a class="shop-action shop-action--main" href="{% url 'admin:main_product_add' %}">
+      <strong>＋ Добавить товар</strong>
+      <span>Коллекции, категория, фото, размеры и цена — по шагам</span>
+    </a>
+    {% endif %}
+    {% if perms.main.view_product %}
+    <a class="shop-action" href="{% url 'admin:main_product_changelist' %}">
+      <strong>Все товары</strong>
+      <span>Изменить, опубликовать, снять с сайта, сделать копию</span>
+    </a>
+    {% endif %}
+    {% if perms.main.view_collection %}
+    <a class="shop-action" href="{% url 'admin:main_collection_changelist' %}">
+      <strong>Коллекции</strong>
+      <span>Новинки, женское, мужское, детское, распродажа</span>
+    </a>
+    {% endif %}
+    {% if perms.main.view_category %}
+    <a class="shop-action" href="{% url 'admin:main_category_changelist' %}">
+      <strong>Категории</strong>
+      <span>Платья, костюмы, рубашки и другие</span>
+    </a>
+    {% endif %}
+    {% if perms.main.view_order %}
+    <a class="shop-action" href="{% url 'admin:main_order_changelist' %}">
+      <strong>Заказы</strong>
+      <span>Новые заказы, статусы и отметка оплаты</span>
+    </a>
+    {% endif %}
+    {% if perms.main.view_returnrequest %}
+    <a class="shop-action" href="{% url 'admin:main_returnrequest_changelist' %}">
+      <strong>Возвраты</strong>
+      <span>Заявки покупателей и их разбор</span>
+    </a>
+    {% endif %}
+    {% if perms.main.view_deliverymethod %}
+    <a class="shop-action" href="{% url 'admin:main_deliverymethod_changelist' %}">
+      <strong>Доставка: цены и сроки</strong>
+      <span>Самовывоз, курьер, почта — цена и бесплатно от суммы</span>
+    </a>
+    {% endif %}
+    {% if perms.main.view_store %}
+    <a class="shop-action" href="{% url 'admin:main_store_changelist' %}">
+      <strong>Офис</strong>
+      <span>Адрес, метро, часы работы и точка на карте</span>
+    </a>
+    {% endif %}
+    {% if perms.main.view_sitetext %}
+    <a class="shop-action" href="{% url 'admin:main_sitetext_changelist' %}">
+      <strong>Тексты сайта</strong>
+      <span>Подвал, «О бренде», главная, телефон, почта и реквизиты</span>
+    </a>
+    {% endif %}
+    {% if perms.main.view_shopsettings %}
+    <a class="shop-action" href="{% url 'admin:main_shopsettings_changelist' %}">
+      <strong>Настройки магазина</strong>
+      <span>Текст о доставке и возврате, срок возврата, почта для заказов</span>
+    </a>
+    {% endif %}
+  </div>
+
+  {% if shop_stats %}
+  <ul class="shop-stats">
+    <li>
+      <a href="{% url 'admin:main_product_changelist' %}?is_published__exact=1">
+        <b>{{ shop_stats.published }}</b> на сайте
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'admin:main_product_changelist' %}?is_published__exact=0">
+        <b>{{ shop_stats.drafts }}</b> в черновиках
+      </a>
+    </li>
+    <li{% if shop_stats.no_photos %} class="is-warn"{% endif %}>
+      <b>{{ shop_stats.no_photos }}</b> без фото
+    </li>
+    <li{% if shop_stats.sold_out %} class="is-warn"{% endif %}>
+      <b>{{ shop_stats.sold_out }}</b> закончились
+    </li>
+  </ul>
+  {% endif %}
+
+  {% if recent_products %}
+  <div class="module">
+    <h2>Недавно изменённые товары</h2>
+    <ul class="shop-recent">
+      {% for product in recent_products %}
+      <li>
+        {% with cover=product.cover %}
+          {% if cover %}
+          <img src="{{ cover.sources.thumb|default:cover.image_url }}" alt="">
+          {% else %}
+          <span class="shop-nophoto" aria-hidden="true"></span>
+          {% endif %}
+        {% endwith %}
+        <a href="{% url 'admin:main_product_change' product.pk %}">{{ product.name }}</a>
+        <span class="shop-muted">
+          {% if product.is_published %}на сайте{% else %}черновик{% endif %}
+          · {{ product.updated_at|date:"j E, H:i" }}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+
+{{ block.super }}
+{% endblock %}

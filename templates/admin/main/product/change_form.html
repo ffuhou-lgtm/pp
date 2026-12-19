@@ -1,0 +1,30 @@
+{% extends "admin/change_form.html" %}
+{% comment %}
+Форма товара шагами.
+
+Стандартная админка выводит таблицы (фотографии, размеры) в самом низу,
+после всех полей. Здесь каждая встаёт в свой шаг: фото и видео — сразу
+после «3. Фотографии и видео», размеры — после «5. Размеры и остатки». Шаг узнаётся по
+CSS-классу, который ставит main/admin.py (ТАБЛИЦЫ_ШАГОВ), а не по
+заголовку — переименование шага ничего не сломает.
+
+Разметка блоков повторяет admin/change_form.html из Django 6.1.
+{% endcomment %}
+
+{% block field_sets %}
+{% for fieldset in adminform %}
+  {% include "admin/includes/fieldset.html" with heading_level=2 prefix="fieldset" id_prefix=0 id_suffix=forloop.counter0 %}
+  {% for inline_admin_formset in inline_admin_formsets %}
+    {% if "shop-step-photos" in fieldset.classes and inline_admin_formset.formset.prefix == "photos" %}
+      {% include inline_admin_formset.opts.template %}
+    {% elif "shop-step-photos" in fieldset.classes and inline_admin_formset.formset.prefix == "videos" %}
+      {% include inline_admin_formset.opts.template %}
+    {% elif "shop-step-sizes" in fieldset.classes and inline_admin_formset.formset.prefix == "sizes" %}
+      {% include inline_admin_formset.opts.template %}
+    {% endif %}
+  {% endfor %}
+{% endfor %}
+{% endblock %}
+
+{# Таблицы уже выведены внутри шагов — внизу их повторять не нужно #}
+{% block inline_field_sets %}{% endblock %}
