@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% comment %}Разметка перенесена из статической версии (tools/pages/checkout.html):
+шаги с номерами, поля в две колонки, список способов через .pay-list и
+.choice, сводка справа. Способы доставки, цены и офис приходят из
+админки; при ошибке форма возвращается с введёнными данными.{% endcomment %}
+
+{% block title %}Оформление заказа — GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell shell--wide">
+  <div class="pagehead">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <ol>
+        <li><a href="{% url 'shop:cart' %}">Корзина</a></li>
+        <li><span aria-current="page">Оформление</span></li>
+      </ol>
+    </nav>
+    <h1 class="display pagehead__title">Оформление заказа</h1>
+  </div>
+
+  <form class="cart" method="post" data-validate novalidate>
+    {% csrf_token %}
+    {% comment %}Одноразовый ключ: защита от двойного нажатия и от
+    повторной отправки после обновления страницы.{% endcomment %}
+    <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
+
+    <div>
+      {% if user.is_authenticated %}
+      <p class="checkout-notice">Вы вошли как <strong>{{ user.email|default:user.username }}</strong></p>
+      {% endif %}
+      {% if form.errors %}
+      <p class="note note--error">Заказ не отправлен — проверьте отмеченные поля.</p>
+      {% endif %}
+
+      <section class="step" aria-labelledby="step-1">
+        <div class="step__head">
+          <span class="step__num" aria-hidden="true">1</span>
+          <h2 class="display display--3 step__title" id="step-1">Получатель</h2>
+        </div>
+
+        <div class="form">
+          <div class="form__row">
+            <label class="field">
+              <span class="field__label">Имя</span>
+              <input class="field__control" type="text" name="first_name" maxlength="150"
+                     autocomplete="given-name" value="{{ form.first_name.value|default:'' }}" required>
+              {% if form.first_name.errors %}<span class="field__error">{{ form.first_name.errors|join:" " }}</span>{% endif %}
+            </label>
+            <label class="field">
+              <span class="field__label">Фамилия</span>
+              <input class="field__control" type="text" name="last_name" maxlength="150"
+                     autocomplete="family-name" value="{{ form.last_name.value|default:'' }}">
+              {% if form.last_name.errors %}<span class="field__error">{{ form.last_name.errors|join:" " }}</span>{% endif %}
+            </label>
+          </div>
+          <div class="form__row">
+            <label class="field">
+              <span class="field__label">Телефон</span>
+              <input class="field__control" type="tel" name="phone" maxlength="32"
+                     autocomplete="tel" value="{{ form.phone.value|default:'' }}" required>
+              {% if form.phone.errors %}<span class="field__error">{{ form.phone.errors|join:" " }}</span>{% endif %}
+            </label>
+            <label class="field">
+              <span class="field__label">Почта для чека</span>
+              <input class="field__control" type="email" name="email" maxlength="254"
+                     autocomplete="email" value="{{ form.email.value|default:'' }}">
+              {% if form.email.errors %}<span class="field__error">{{ form.email.errors|join:" " }}</span>{% endif %}
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" aria-labelledby="step-2">
+        <div class="step__head">
+          <span class="step__num" aria-hidden="true">2</span>
+          <h2 class="display display--3 step__title" id="step-2">Доставка</h2>
+        </div>
+
+        {% comment %}Цену печатает сервер по той же записи из админки, по
+        которой считается заказ, — с учётом «бесплатно от суммы».{% endcomment %}
+        <div class="pay-list">
+          {% for item in methods %}
+          <label class="choice">
+            <input type="radio" name="delivery" value="{{ item.method.pk }}"
+                   data-price="{{ item.price|stringformat:'d' }}" data-kind="{{ item.method.kind }}"
+                   {% if item.method.pk == chosen.method.pk %}checked{% endif %}>
+            <span class="choice__body">
+              <span class="choice__mark" aria-hidden="true"></span>
+              <span>
+                <span class="choice__title">{{ item.method.name }}</span>
+                <span class="choice__note">{{ item.method.note }}</span>
+              </span>
+              <span class="choice__price">{% if item.price %}{{ item.price|floatformat:0 }} ₽{% else %}Бесплатно{% endif %}</span>
+            </span>
+          </label>
+          {% empty %}
+          <p class="note note--error">Способы доставки ещё не настроены — позвоните нам, и мы примем заказ по телефону.</p>
+          {% endfor %}
+        </div>
+        {% if form.delivery.errors %}<p class="field__error">{{ form.delivery.errors|join:" " }}</p>{% endif %}
+
+        <div class="form u-mt-175">
+          {% if stores|length == 1 %}
+          {% comment %}Офис один — выбирать нечего: показываем адрес, а его код
+          уходит скрытым полем. Сервер подставит офис и сам (CheckoutForm.clean).{% endcomment %}
+          {% with point=stores.0 %}
+          <div class="field">
+            <span class="field__label">Самовывоз — из офиса</span>
+            <p class="small muted u-m-0">{{ point.address }}{% if point.metro %}, метро {{ point.metro }}{% endif %}{% if point.hours %}. {{ point.hours }}{% endif %}</p>
+            <input type="hidden" name="store" value="{{ point.pk }}">
+            {% if form.store.errors %}<span class="field__error">{{ form.store.errors|join:" " }}</span>{% endif %}
+          </div>
+          {% endwith %}
+          {% elif stores %}
+          <label class="field field--select">
+            <span class="field__label">Офис — для самовывоза</span>
+            <select class="field__control" name="store">
+              <option value="">Выберите офис</option>
+              {% for store in stores %}
+              <option value="{{ store.pk }}" {% if form.store.value|stringformat:'s' == store.pk|stringformat:'s' %}selected{% endif %}>{{ store.name }}, {{ store.address }}</option>
+              {% endfor %}
+            </select>
+            {% if form.store.errors %}<span class="field__error">{{ form.store.errors|join:" " }}</span>{% endif %}
+          </label>
+          {% endif %}
+          <label class="field">
+            <span class="field__label">Адрес — для доставки</span>
+            <input class="field__control" type="text" name="address" maxlength="400"
+                   autocomplete="street-address" placeholder="Город, улица, дом, квартира"
+                   value="{{ form.address.value|default:'' }}">
+            {% if form.address.errors %}<span class="field__error">{{ form.address.errors|join:" " }}</span>{% endif %}
+          </label>
+          <label class="field">
+            <span class="field__label">Комментарий</span>
+            <textarea class="field__control" name="comment" rows="3" maxlength="1000"
+                      placeholder="Код домофона, удобное время">{{ form.comment.value|default:'' }}</textarea>
+            {% if form.comment.errors %}<span class="field__error">{{ form.comment.errors|join:" " }}</span>{% endif %}
+          </label>
+        </div>
+
+        {% if user.is_authenticated %}
+        <div class="u-row u-mt-175">
+          <p class="small muted u-m-0">Адрес подставлен из кабинета.</p>
+          <a class="link-action" href="{% url 'shop:account_addresses' %}">Мои адреса</a>
+        </div>
+        {% endif %}
+      </section>
+
+      <section class="step" aria-labelledby="step-3">
+        <div class="step__head">
+          <span class="step__num" aria-hidden="true">3</span>
+          <h2 class="display display--3 step__title" id="step-3">Оплата</h2>
+        </div>
+
+        {% comment %}Какие способы показать, решает orders.payment_options: «Настройки
+        магазина» и выключатели в .env. Вариант «только при самовывозе» скрипт прячет при
+        доставке (modules/checkout.js), сервер проверяет это ещё раз.{% endcomment %}
+        <div class="pay-list">
+          {% for option in form.options %}
+          <label class="choice"{% if option.pickup_only %} data-pickup-only{% endif %}>
+            <input type="radio" name="payment" value="{{ option.value }}"
+                   {% if form.payment.value == option.value or not form.payment.value and forloop.first %}checked{% endif %}>
+            <span class="choice__body">
+              <span class="choice__mark" aria-hidden="true"></span>
+              <span>
+                <span class="choice__title">{{ option.title }}</span>
+                <span class="choice__note">{{ option.note }}</span>
+              </span>
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+        {% if form.payment.errors %}<p class="field__error">{{ form.payment.errors|join:" " }}</p>{% endif %}
+
+        {% if not form.has_online %}
+        <p class="small muted u-mt-125">
+          Оплата картой на сайте появится после подключения платёжного сервиса.
+        </p>
+        {% endif %}
+      </section>
+    </div>
+
+    {% comment %}data-base-total — сумма товаров со скидкой, посчитанная
+    сервером. Скрипт прибавляет к ней цену выбранной доставки; тот же
+    расчёт повторяет сервер при создании заказа.{% endcomment %}
+    <aside class="summary" aria-label="Ваш заказ"
+           data-checkout-summary data-base-total="{{ total|stringformat:'d' }}">
+      <ul class="summary__items">
+        {% for row in rows %}
+        <li>{{ row.product.name }}{% if row.size %}, {{ row.size }}{% endif %} × {{ row.quantity }}
+          <span>{{ row.subtotal|floatformat:0 }} ₽</span></li>
+        {% endfor %}
+      </ul>
+
+      <dl>
+        <div class="summary__row summary__row--total">
+          <dt>К оплате</dt><dd data-sum-total>{{ grand_total|floatformat:0 }} ₽</dd>
+        </div>
+        <div class="summary__row">
+          <dt class="muted">Товары</dt><dd>{{ goods|floatformat:0 }} ₽</dd>
+        </div>
+        {% if discount %}
+        <div class="summary__row">
+          <dt class="muted">Скидка</dt><dd>−{{ discount|floatformat:0 }} ₽</dd>
+        </div>
+        {% endif %}
+        <div class="summary__row">
+          <dt class="muted">Доставка</dt><dd data-sum-ship>{{ chosen.price|default:0|floatformat:0 }} ₽</dd>
+        </div>
+      </dl>
+
+      {% comment %}Требование банка-эквайера: покупатель ставит галочку согласия с
+      офертой, и только тогда кнопка становится активной (modules/checkout.js).
+      Без скрипта кнопка нажимается, но без галочки сервер заказ не примет.
+      Текст подписи — дословно из п. 1.2 оферты, согласованной с банком.{% endcomment %}
+      <label class="check summary__offer">
+        <input type="checkbox" name="offer" required data-offer {% if form.offer.value %}checked{% endif %}>
+        <span class="check__box" aria-hidden="true"></span>
+        <span>Я прочитал(-а) <a class="link" href="{% url 'shop:offer' %}" target="_blank" rel="noopener">Условия Договора</a> и согласен(-на) с условиями</span>
+      </label>
+      {% if form.offer.errors %}<p class="field__error">{{ form.offer.errors|join:" " }}</p>{% endif %}
+
+      <div class="summary__action">
+        <button class="btn btn--block" type="submit" {% if not methods %}disabled{% else %}data-needs-offer{% endif %}>Подтвердить заказ</button>
+      </div>
+    </aside>
+  </form>
+</div>
+{% endblock %}

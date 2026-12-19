@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load russian %}
+
+{% comment %}Разметка перенесена из tools/pages/search.html: крошки,
+служебная строка с разделами и сортировкой, витрина.{% endcomment %}
+
+{% block title %}{% if query %}«{{ query }}» — поиск{% else %}Поиск по каталогу{% endif %} | GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+
+{% block content %}
+<div class="shell shell--wide catalog-top">
+  <nav class="crumbs" aria-label="Хлебные крошки">
+    <ol>
+      <li><a href="{% url 'shop:home' %}">Главная</a></li>
+      <li><span aria-current="page">Поиск</span></li>
+    </ol>
+  </nav>
+
+  <div class="pagehead">
+    <p class="eyebrow">
+      {% if query %}Нашли {{ total }} {% plural total "позицию,позиции,позиций" %}{% else %}Весь каталог{% endif %}
+    </p>
+    <h1 class="display pagehead__title">
+      {% if query %}«<span data-query>{{ query }}</span>»{% else %}Поиск{% endif %}
+    </h1>
+  </div>
+
+  {% include "shop/_toolbar.html" %}
+</div>
+
+<section class="shell shell--wide catalog-grid" aria-label="Результаты поиска">
+  <div class="rack rack--4" data-grid>
+    {% for item in products %}{% include "shop/_lookcard.html" with item=item %}{% endfor %}
+  </div>
+
+  {% if not products %}
+  <p class="catalog-empty" data-empty>
+    По запросу ничего не нашлось.
+    <a class="link" href="{% url 'shop:catalog' %}">Смотреть весь каталог</a>
+  </p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block drawers %}{% include "shop/_filters.html" %}{% endblock %}

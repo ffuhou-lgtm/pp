@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% comment %}Поля и текст — из окна входа в макете (tools/partials/drawers.html):
+почта, пароль, «Не выходить на этом устройстве». Отдельная страница нужна
+там, где окно не годится: переход по ссылке на закрытый раздел и показ
+ошибки после отправки формы.{% endcomment %}
+
+{% block title %}Вход — GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell shell--narrow u-maxw-520">
+  <div class="pagehead">
+    <p class="eyebrow">Аккаунт</p>
+    <h1 class="display pagehead__title">Вход</h1>
+  </div>
+
+  <p class="lead u-mb-2">
+    Войдите по почте и паролю. Заказы и адреса останутся на месте.
+  </p>
+
+  <form class="form" method="post" data-validate novalidate>
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}
+    <p class="note note--error">{{ error }}</p>
+    {% endfor %}
+
+    <label class="field">
+      <span class="field__label">Почта или логин</span>
+      <input class="field__control" type="text" name="email" autocomplete="username" inputmode="email"
+             autocapitalize="none" spellcheck="false" maxlength="150"
+             placeholder="goldenrose@mail.ru" value="{{ form.email.value|default:'' }}" required>
+      {% if form.email.errors %}<span class="field__error">{{ form.email.errors|join:" " }}</span>{% endif %}
+    </label>
+
+    <label class="field">
+      <span class="field__label">Пароль</span>
+      <input class="field__control" type="password" name="password"
+             autocomplete="current-password" placeholder="Введите пароль" required>
+      {% if form.password.errors %}<span class="field__error">{{ form.password.errors|join:" " }}</span>{% endif %}
+    </label>
+
+    <label class="check">
+      <input type="checkbox" name="remember" {% if form.remember.value %}checked{% endif %}>
+      <span class="check__box" aria-hidden="true"></span>
+      <span>Не выходить на этом устройстве</span>
+    </label>
+
+    <div class="form__actions">
+      <button class="btn btn--block" type="submit">Войти</button>
+      <a class="link-action" href="{% url 'shop:password_reset' %}">Забыли пароль</a>
+      <a class="link-action" href="{% url 'shop:register' %}">Создать аккаунт</a>
+    </div>
+  </form>
+
+  <p class="small muted u-mt-2">
+    Продолжая, вы принимаете <a class="link" href="{% url 'shop:terms' %}">пользовательское соглашение</a>,
+    <a class="link" href="{% url 'shop:offer' %}">оферту</a> и согласие на обработку персональных данных по
+    <a class="link" href="{% url 'shop:privacy' %}">политике конфиденциальности</a>.
+  </p>
+</div>
+{% endblock %}

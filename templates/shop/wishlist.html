@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% comment %}Разметка перенесена из tools/pages/wishlist.html: баннер,
+крошки, служебная строка, витрина. Показывает только отложенное —
+этим занимается store.js по списку из браузера.{% endcomment %}
+
+{% block title %}Избранное — GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+
+{% block content %}
+<section class="band-hero" aria-labelledby="wish-title">
+  {# Широкий монитор — как в каталоге (shop/catalog.html) #}
+  <img class="band-hero__ambient" src="{% static 'img/banners/banner-field.jpg' %}" alt="" aria-hidden="true"
+       width="1920" height="1076" loading="lazy" decoding="async">
+  <div class="band-hero__frame">
+  <picture>
+    <source srcset="{% static 'img/banners/banner-field.avif' %}" type="image/avif">
+    <source srcset="{% static 'img/banners/banner-field.webp' %}" type="image/webp">
+    <img src="{% static 'img/banners/banner-field.jpg' %}" alt="" width="1920" height="1076" fetchpriority="high" decoding="async">
+  </picture>
+  </div>
+  <p class="eyebrow band-hero__eyebrow">Что вы отложили</p>
+  <h1 class="display band-hero__title" id="wish-title">Избранное</h1>
+</section>
+
+<div class="shell shell--wide catalog-top">
+  <nav class="crumbs" aria-label="Хлебные крошки">
+    <ol>
+      <li><a href="{% url 'shop:home' %}">Главная</a></li>
+      <li><span aria-current="page">Избранное</span></li>
+    </ol>
+  </nav>
+
+  {% include "shop/_toolbar.html" %}
+</div>
+
+<section class="shell shell--wide catalog-grid" data-wish-page aria-label="Отложенные вещи">
+  <div class="rack rack--4" data-grid>
+    {% for item in products %}{% include "shop/_lookcard.html" with item=item %}{% endfor %}
+  </div>
+
+  <p class="catalog-empty" data-empty hidden>
+    Здесь пока пусто. Отложите то, что понравилось — сердечко на карточке.
+  </p>
+
+  <p class="u-mt-3" data-empty-action hidden>
+    <a class="btn btn--ghost" href="{% url 'shop:catalog' %}">Смотреть каталог</a>
+  </p>
+</section>
+{% endblock %}
+
+{% block drawers %}{% include "shop/_filters.html" %}{% endblock %}

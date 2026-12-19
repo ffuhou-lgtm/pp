@@ -1,0 +1,62 @@
+{# Собран из tools/partials/colophon.html #}
+{% load static %}
+<footer class="colophon">
+  <div class="colophon__inner">
+    <div class="colophon__grid">
+      <div>
+        <a class="colophon__brand wordmark" href="{% url 'shop:home' %}"><b>Golden</b>Tomorrow</a>
+        {% comment %}Тексты подвала, телефон, почта и название продавца — из
+        админки («Тексты сайта»). Список коллекций — из раздела «Коллекции»:
+        те, у которых стоит «показывать в меню», в заданном там порядке.
+        Остальные ссылки заданы здесь и из админки не меняются.{% endcomment %}
+        {% if txt.footer_pitch %}<p class="colophon__pitch">{{ txt.footer_pitch }}</p>{% endif %}
+      </div>
+
+      <nav aria-label="Каталог">
+        <h2 class="colophon__label">Каталог</h2>
+        <ul class="colophon__list">
+          {% for item in menu_collections %}
+          <li><a class="colophon__link" href="{{ item.get_absolute_url }}">{{ item.name }}</a></li>
+          {% endfor %}
+          <li><a class="colophon__link" href="{% url 'shop:catalog' %}">Весь каталог</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Покупателям">
+        <h2 class="colophon__label">Покупателям</h2>
+        <ul class="colophon__list">
+          <li><a class="colophon__link" href="{% url 'shop:delivery' %}">Доставка и оплата</a></li>
+          <li><a class="colophon__link" href="{% url 'shop:payment' %}">Оплата</a></li>
+          <li><a class="colophon__link" href="{% url 'shop:delivery' %}#buyers">Возврат и обмен</a></li>
+          <li><a class="colophon__link" href="{% url 'shop:office' %}">Офис</a></li>
+        </ul>
+      </nav>
+
+      <nav aria-label="Аккаунт и связь">
+        <h2 class="colophon__label">Связь</h2>
+        <ul class="colophon__list">
+          {% if txt.phone %}<li><a class="colophon__link" href="{{ txt.phone_href }}">{{ txt.phone }}</a></li>{% endif %}
+          {% if txt.email %}<li><a class="colophon__link" href="{{ txt.email_href }}">{{ txt.email }}</a></li>{% endif %}
+          <li><a class="colophon__link" href="{% url 'shop:contacts' %}#write">Написать нам</a></li>
+          <li><a class="colophon__link" href="{% url 'shop:account_orders' %}">Мои заказы</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    {% comment %}Надпись рисует CSS (::before из data-text), а не текст в
+    разметке: Chrome переставал рисовать прозрачный текст с обводкой, как
+    только мышью выделяли ссылки над ним. Сгенерированный текст в
+    выделение не попадает вовсе.{% endcomment %}
+    <div class="colophon__mark" aria-hidden="true">
+      <p class="colophon__stitch" data-text="Golden Tomorrow"></p>
+    </div>
+  </div>
+
+  <div class="colophon__legal">
+    <span>© <span data-year>2026</span> {{ txt.company_name }}</span>
+    <a href="{% url 'shop:privacy' %}">Политика конфиденциальности</a>
+    <a href="{% url 'shop:terms' %}">Пользовательское соглашение</a>
+    <a href="{% url 'shop:offer' %}">Оферта</a>
+    <div class="colophon__pay">{% include "partials/paylogos.html" %}</div>
+  </div>
+</footer>

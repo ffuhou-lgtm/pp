@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Контакты — GOLDENTOMORROW{% endblock %}
+{% block og_title %}Контакты{% endblock %}
+{% block robots %}index, follow{% endblock %}
+
+{% block content %}
+<div class="shell">
+  <div class="pagehead">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <ol>
+        <li><a href="{% url 'shop:home' %}">Главная</a></li>
+        <li><span aria-current="page">Контакты</span></li>
+      </ol>
+    </nav>
+    <h1 class="display pagehead__title">Контакты</h1>
+  </div>
+
+  {% comment %}Телефоны, почта и реквизиты — из «Текстов сайта»; адрес, метро и
+  часы — из раздела «Офис». Пустое поле в админке убирает свою строку.{% endcomment %}
+  <div class="contacts" itemscope itemtype="https://schema.org/Organization">
+    <meta itemprop="name" content="GOLDENTOMORROW">
+
+    <section class="contacts__group">
+      <h2 class="label label--muted">Связаться</h2>
+      <p>
+        {% if txt.phone %}<a class="link" href="{{ txt.phone_href }}" itemprop="telephone">{{ txt.phone }}</a><br>{% endif %}
+        {% if txt.phone_free %}<a class="link" href="{{ txt.phone_free_href }}">{{ txt.phone_free }}</a>{% if txt.phone_free_note %} — {{ txt.phone_free_note }}{% endif %}<br>{% endif %}
+        {% if txt.email %}<a class="link" href="{{ txt.email_href }}" itemprop="email">{{ txt.email }}</a>{% endif %}
+      </p>
+    </section>
+
+    {% if office %}
+    <section class="contacts__group">
+      <h2 class="label label--muted">Офис</h2>
+      <address itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
+        <span itemprop="streetAddress">{{ office.address }}</span><br>
+        {% if office.metro %}Метро {{ office.metro }}<br>{% endif %}
+        <a class="link" href="{% url 'shop:office' %}">Как добраться</a>
+      </address>
+    </section>
+
+    {% if office.hours %}
+    <section class="contacts__group">
+      <h2 class="label label--muted">Часы работы</h2>
+      <p>{{ office.hours }}</p>
+    </section>
+    {% endif %}
+    {% endif %}
+
+    {% if txt.company_name %}
+    <section class="contacts__group">
+      <h2 class="label label--muted">Реквизиты</h2>
+      <p>
+        {{ txt.company_name }}{% if txt.company_ogrn %}<br>{{ txt.company_ogrn }}{% endif %}{% if txt.company_inn %}<br>{{ txt.company_inn }}{% endif %}
+      </p>
+    </section>
+    {% endif %}
+  </div>
+</div>
+
+<section class="band band--rule shell" id="write" aria-labelledby="write-title">
+  <div class="band__head">
+    <div>
+      <p class="eyebrow">Обратная связь</p>
+      <h2 class="display band__title" id="write-title">Напишите нам</h2>
+    </div>
+  </div>
+
+  {% comment %}Справа от формы — вышивка GO TO GOLDENTOMORROW: без неё полстраницы
+  справа пустовало. На телефоне её нет — там форма и так во всю ширину.{% endcomment %}
+  <div class="write">
+  <form class="form u-maxw-520" method="post" action="{% url 'shop:contacts' %}#write" data-validate novalidate>
+    {% csrf_token %}
+    {% if form.errors %}<p class="note note--error">Сообщение не отправлено — проверьте отмеченные поля.</p>{% endif %}
+    <div class="form__row">
+      <label class="field">
+        <span class="field__label">Имя</span>
+        <input class="field__control" type="text" name="first_name" autocomplete="given-name" maxlength="80"
+               placeholder="Елена" value="{{ form.first_name.value|default:'' }}" required>
+        {% if form.first_name.errors %}<span class="field__error">{{ form.first_name.errors|join:" " }}</span>{% endif %}
+      </label>
+      <label class="field">
+        <span class="field__label">Фамилия</span>
+        <input class="field__control" type="text" name="last_name" autocomplete="family-name" maxlength="80"
+               placeholder="Голденроуз" value="{{ form.last_name.value|default:'' }}" required>
+        {% if form.last_name.errors %}<span class="field__error">{{ form.last_name.errors|join:" " }}</span>{% endif %}
+      </label>
+    </div>
+
+    <label class="field">
+      <span class="field__label">Почта для ответа</span>
+      <input class="field__control" type="email" name="email" autocomplete="email" maxlength="254"
+             placeholder="goldenrose@mail.ru" value="{{ form.email.value|default:'' }}" required>
+      {% if form.email.errors %}<span class="field__error">{{ form.email.errors|join:" " }}</span>{% endif %}
+    </label>
+
+    <label class="field">
+      <span class="field__label">Телефон</span>
+      <input class="field__control" type="tel" name="phone" autocomplete="tel" maxlength="32"
+             placeholder="+7 926 712 12 76" value="{{ form.phone.value|default:'' }}">
+      {% if form.phone.errors %}<span class="field__error">{{ form.phone.errors|join:" " }}</span>{% endif %}
+    </label>
+
+    <label class="field">
+      <span class="field__label">Тема</span>
+      <input class="field__control" type="text" name="subject" maxlength="120"
+             placeholder="Вопрос по заказу 12345678" value="{{ form.subject.value|default:'' }}" required>
+      {% if form.subject.errors %}<span class="field__error">{{ form.subject.errors|join:" " }}</span>{% endif %}
+    </label>
+
+    {% if order_picks %}
+    {% comment %}Заказы вошедшего покупателя: нажал — тема заполнена
+    (static/js/modules/orderpicks.js). Без скриптов это обычные ссылки:
+    страница откроется с уже вписанной темой. Плашки стоят вне <label>,
+    иначе нажатие уводило бы курсор в поле.{% endcomment %}
+    <div class="picks" data-order-picks>
+      <p class="picks__label" id="order-picks-label">Вопрос по заказу</p>
+      <ul class="picks__list" aria-labelledby="order-picks-label">
+        {% for pick in order_picks %}
+        <li><a class="picks__item" href="?order={{ pick.number|urlencode }}#write"
+               data-order-pick="{{ pick.subject }}">№ {{ pick.number }} <span class="picks__date">от {{ pick.date|date:"j E" }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <label class="field">
+      <span class="field__label">Сообщение</span>
+      <textarea class="field__control" name="message" rows="5" maxlength="1000" required placeholder="Расскажите, что случилось">{{ form.message.value|default:'' }}</textarea>
+      {% if form.message.errors %}<span class="field__error">{{ form.message.errors|join:" " }}</span>{% endif %}
+    </label>
+
+    {% comment %}Ловушка для роботов: поле скрыто от людей и от программ
+    чтения с экрана. Заполненное — признак робота.{% endcomment %}
+    <div hidden>
+      <label>Не заполняйте это поле <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <div class="form__actions">
+      <button class="btn" type="submit">Отправить сообщение</button>
+      {% if txt.contacts_reply_note %}<p class="small muted">{{ txt.contacts_reply_note }}</p>{% endif %}
+    </div>
+  </form>
+
+  <figure class="write__mark">
+    <picture>
+      <source type="image/avif" sizes="(min-width: 901px) 40vw, 1px"
+              srcset="{% static 'img/brand/brand-embroidery-560.avif' %} 560w, {% static 'img/brand/brand-embroidery.avif' %} 1232w">
+      <source type="image/webp" sizes="(min-width: 901px) 40vw, 1px"
+              srcset="{% static 'img/brand/brand-embroidery-560.webp' %} 560w, {% static 'img/brand/brand-embroidery.webp' %} 1232w">
+      <img src="{% static 'img/brand/brand-embroidery.jpg' %}" alt="Логотип GO TO GOLDENTOMORROW, вышитый золотой нитью"
+           width="1232" height="928" loading="lazy" decoding="async">
+    </picture>
+  </figure>
+  </div>
+</section>
+
+{% endblock %}

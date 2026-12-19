@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% comment %}Второй шаг входа в панель: код из приложения на телефоне
+(main/two_factor.py). Сотруднику без ключа сначала показываем QR-код.{% endcomment %}
+
+{% block title %}Код для входа — GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell shell--narrow u-maxw-520">
+  <div class="pagehead">
+    <p class="eyebrow">Для сотрудников</p>
+    <h1 class="display pagehead__title">{% if enrolling %}Подключите вход по коду{% else %}Код из приложения{% endif %}</h1>
+  </div>
+
+  {% if enrolling %}
+  <p class="lead u-mb-1">Теперь панель открывается в два шага: пароль и код из приложения на телефоне. Настроить нужно один раз.</p>
+  <ol class="twofactor__steps">
+    <li>Установите на телефон приложение для кодов: «Яндекс Ключ», Google Authenticator или другое.</li>
+    <li>В приложении нажмите «Добавить» и отсканируйте этот QR-код.</li>
+    <li>Введите шестизначный код, который покажет приложение.</li>
+  </ol>
+  <div class="twofactor__qr">{{ qr }}</div>
+  <p class="small muted u-mb-2">Не получается отсканировать — введите ключ в приложении вручную:<br>
+    <code class="twofactor__secret">{{ secret }}</code></p>
+  {% else %}
+  <p class="lead u-mb-2">Откройте приложение для кодов на телефоне и введите шестизначный код GOLDENTOMORROW.</p>
+  {% endif %}
+
+  <form class="form" method="post" novalidate>
+    {% csrf_token %}
+    <label class="field">
+      <span class="field__label">Код</span>
+      <input class="field__control" type="text" name="code" inputmode="numeric"
+             autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7"
+             placeholder="123 456" required autofocus>
+    </label>
+
+    <div class="form__actions">
+      <button class="btn btn--block" type="submit">{% if enrolling %}Подключить и открыть панель{% else %}Открыть панель{% endif %}</button>
+      <a class="link-action" href="{% url 'shop:account' %}">Вернуться в кабинет</a>
+    </div>
+  </form>
+
+  <p class="small muted u-mt-2">
+    Код меняется каждые 30 секунд. Потеряли телефон — попросите разработчика сбросить
+    вход по коду, и при следующем входе вы подключите его заново.
+  </p>
+</div>
+{% endblock %}

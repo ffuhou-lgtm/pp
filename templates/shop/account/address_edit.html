@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% comment %}Правка адреса — отдельной страницей. Сюда же попадает новый адрес с
+ошибками: в закрытом выезжающем окне их было бы не видно.{% endcomment %}
+
+{% block title %}{% if address %}Изменить адрес{% else %}Новый адрес{% endif %} — GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell">
+  <div class="pagehead">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <ol>
+        <li><a href="{% url 'shop:home' %}">Главная</a></li>
+        <li><a href="{% url 'shop:account_addresses' %}">Адреса</a></li>
+        <li><span aria-current="page">{% if address %}Изменить{% else %}Новый адрес{% endif %}</span></li>
+      </ol>
+    </nav>
+    <h1 class="display pagehead__title">{% if address %}Изменить адрес{% else %}Новый адрес{% endif %}</h1>
+  </div>
+
+  <div class="account">
+    {% include "shop/account/_nav.html" with active="addresses" %}
+
+    <div class="account__panel">
+      {% if form.errors %}<p class="note note--error">Адрес не сохранён — проверьте отмеченные поля.</p>{% endif %}
+      <form class="form" method="post" data-validate novalidate>
+        {% csrf_token %}
+        {% include "shop/account/_address_fields.html" %}
+        <div class="form__actions">
+          <button class="btn" type="submit">Сохранить адрес</button>
+          <a class="link-action" href="{% url 'shop:account_addresses' %}">Отмена</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% comment %}Разметка перенесена из макета (tools/pages/account-addresses.html):
+крошки, боковое меню, адрес — карточка с названием, строкой адреса и
+подписью курьеру. Добавление — в выезжающем окне, правка — отдельной
+страницей, «Сделать основным» — кнопкой.{% endcomment %}
+
+{% block title %}Адреса — GOLDENTOMORROW{% endblock %}
+{% block og_title %}Адреса{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell">
+  <div class="pagehead">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <ol>
+        <li><a href="{% url 'shop:home' %}">Главная</a></li>
+        <li><span aria-current="page">Адреса</span></li>
+      </ol>
+    </nav>
+    <h1 class="display pagehead__title">Адреса</h1>
+  </div>
+
+  <div class="account">
+    {% include "shop/account/_nav.html" with active="addresses" %}
+
+    <div class="account__panel account__panel--wide">
+      {% for address in addresses %}
+      <article class="addr">
+        <h2 class="addr__title">
+          {{ address.title|default:"Адрес" }}{% if address.is_default %}
+          <span class="label label--muted">основной</span>{% endif %}
+        </h2>
+        <p class="small">{{ address.full }}</p>
+        {% if address.comment %}<p class="small muted">Курьеру: {{ address.comment }}</p>{% endif %}
+
+        <div class="addr__tools">
+          <a class="link-action" href="{% url 'shop:account_address_edit' address.pk %}">Изменить</a>
+          <form method="post">
+            {% csrf_token %}
+            {% if not address.is_default %}
+            <button class="link-action" type="submit" name="make_default" value="{{ address.pk }}">Сделать основным</button>
+            {% endif %}
+            <button class="link-action" type="submit" name="delete" value="{{ address.pk }}">Удалить</button>
+          </form>
+        </div>
+      </article>
+      {% empty %}
+      <p class="account__empty">Сохранённых адресов пока нет.</p>
+      {% endfor %}
+
+      <p class="u-mt-2">
+        <button class="btn btn--ghost" type="button" data-drawer-open="address">Добавить адрес</button>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% comment %}Форма адреса живёт в выезжающем окне — оно общее с оформлением
+заказа, поэтому лежит в партиале, а не здесь.{% endcomment %}
+{% block drawers %}{% include "shop/account/_address_form.html" %}{% endblock %}

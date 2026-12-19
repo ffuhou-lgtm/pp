@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}Все тексты страницы — из админки («Тексты сайта» → «О бренде»). Пустой
+текст убирает свою строку, пустое название пункта производства — весь пункт.
+Фотографии и ссылки заданы здесь.{% endcomment %}
+
+{% block title %}О бренде — GOLDENTOMORROW{% endblock %}
+{% block og_title %}О бренде GOLDENTOMORROW{% endblock %}
+{% block robots %}index, follow{% endblock %}
+
+{% block content %}
+<section class="stage" aria-label="О бренде GOLDENTOMORROW">
+  <div class="stage__media">
+    <picture>
+      <source srcset="{% static 'img/brand/brand-hero.webp' %}" type="image/webp">
+      <img src="{% static 'img/brand/brand-hero.jpg' %}" alt="Девушка в бирюзовом жакете из коллекции GO TO" width="1920" height="900" fetchpriority="high" decoding="async">
+    </picture>
+  </div>
+  <div class="stage__veil"></div>
+
+  <div class="stage__strip">
+    {% if txt.about_strip_1 %}<span>{{ txt.about_strip_1 }}</span>{% endif %}
+    {% if txt.about_strip_2 %}<span>{{ txt.about_strip_2 }}</span>{% endif %}
+    {% if txt.about_strip_3 %}<span>{{ txt.about_strip_3 }}</span>{% endif %}
+  </div>
+</section>
+
+<div class="shell">
+  <div class="manifest u-maxw-none">
+    {% if txt.about_eyebrow %}<p class="eyebrow">{{ txt.about_eyebrow }}</p>{% endif %}
+    <h1 class="display u-mt-1 u-maxw-20ch">{{ txt.about_title|default:"О бренде" }}</h1>
+  </div>
+</div>
+
+<section class="shell editorial" aria-labelledby="story-title">
+  <div class="editorial__media">
+    <picture>
+      <source srcset="{% static 'img/brand/brand-dog.webp' %}" type="image/webp">
+      <img src="{% static 'img/brand/brand-dog.jpg' %}" alt="Мужчина в бордовом костюме GO TO с собакой в поле" width="960" height="1248" loading="lazy" decoding="async">
+    </picture>
+  </div>
+
+  <div class="editorial__text">
+    <h2 class="display display--2 u-mb-15" id="story-title">{{ txt.about_story_title }}</h2>
+    {{ txt.about_story_text|linebreaks }}
+  </div>
+</section>
+
+{% comment %}Кадр под цитатой про «уверенно и свободно» — свободный костюм дома.
+Прежний (свитшот крупным планом) заменён: последнее слово цитаты ложилось
+на светлые волосы и не читалось.{% endcomment %}
+<figure class="plate plate--about">
+  <picture>
+    <source srcset="{% static 'img/looks/banner-bedroom.avif' %}" type="image/avif">
+    <source srcset="{% static 'img/looks/banner-bedroom.webp' %}" type="image/webp">
+    <img src="{% static 'img/looks/banner-bedroom.jpg' %}" alt="Девушка в свободном графитовом костюме из футера в светлой спальне" width="1920" height="1076" loading="lazy" decoding="async">
+  </picture>
+  {% if txt.about_quote %}
+  <figcaption class="plate__caption">
+    <p class="display display--2 u-maxw-26ch">{{ txt.about_quote }}</p>
+  </figcaption>
+  {% endif %}
+</figure>
+
+<section class="band shell" aria-labelledby="craft-title">
+  <div class="band__head">
+    <div>
+      {% if txt.about_craft_eyebrow %}<p class="eyebrow">{{ txt.about_craft_eyebrow }}</p>{% endif %}
+      <h2 class="display band__title" id="craft-title">{{ txt.about_craft_title }}</h2>
+    </div>
+  </div>
+
+  <dl class="craft">
+    {% if txt.about_craft_1_term %}
+    <div class="craft__item">
+      <dt class="display display--3 craft__term">{{ txt.about_craft_1_term }}</dt>
+      <dd class="craft__desc">{{ txt.about_craft_1_desc }}</dd>
+    </div>
+    {% endif %}
+    {% if txt.about_craft_2_term %}
+    <div class="craft__item">
+      <dt class="display display--3 craft__term">{{ txt.about_craft_2_term }}</dt>
+      <dd class="craft__desc">{{ txt.about_craft_2_desc }}</dd>
+    </div>
+    {% endif %}
+    {% if txt.about_craft_3_term %}
+    <div class="craft__item">
+      <dt class="display display--3 craft__term">{{ txt.about_craft_3_term }}</dt>
+      <dd class="craft__desc">{{ txt.about_craft_3_desc }}</dd>
+    </div>
+    {% endif %}
+    {% if txt.about_craft_4_term %}
+    <div class="craft__item">
+      <dt class="display display--3 craft__term">{{ txt.about_craft_4_term }}</dt>
+      <dd class="craft__desc">{{ txt.about_craft_4_desc }}</dd>
+    </div>
+    {% endif %}
+    {% if txt.about_craft_5_term %}
+    <div class="craft__item">
+      <dt class="display display--3 craft__term">{{ txt.about_craft_5_term }}</dt>
+      <dd class="craft__desc">{{ txt.about_craft_5_desc }}</dd>
+    </div>
+    {% endif %}
+  </dl>
+</section>
+
+<section class="shell editorial editorial--flip" aria-labelledby="quality-title">
+  <div class="editorial__media">
+    <picture>
+      <source srcset="{% static 'img/brand/brand-rail.webp' %}" type="image/webp">
+      <img src="{% static 'img/brand/brand-rail.jpg' %}" alt="Свитшоты GO TO разных цветов на вешалках" width="992" height="1200" loading="lazy" decoding="async">
+    </picture>
+  </div>
+
+  <div class="editorial__text">
+    <h2 class="display display--2 u-mb-15" id="quality-title">{{ txt.about_quality_title }}</h2>
+    {{ txt.about_quality_text|linebreaks }}
+    <p class="u-mt-2">
+      <a class="btn" href="{% url 'shop:catalog' %}">Перейти в каталог</a>
+    </p>
+  </div>
+</section>
+
+<section class="band band--rule shell shell--wide" aria-labelledby="lookbook-title">
+  <div class="band__head">
+    <div>
+      {% if txt.about_lookbook_eyebrow %}<p class="eyebrow">{{ txt.about_lookbook_eyebrow }}</p>{% endif %}
+      <h2 class="display band__title" id="lookbook-title">{{ txt.about_lookbook_title }}</h2>
+    </div>
+  </div>
+
+  <div class="rack rack--3">
+    <figure class="product__shot u-ratio-4-5">
+      <picture>
+        <source srcset="{% static 'img/brand/brand-coast.webp' %}" type="image/webp">
+        <img src="{% static 'img/brand/brand-coast.jpg' %}" alt="Бирюзовый костюм GO TO на побережье" width="1456" height="816" loading="lazy" decoding="async">
+      </picture>
+    </figure>
+    <figure class="product__shot u-ratio-4-5">
+      <picture>
+        <source srcset="{% static 'img/brand/brand-rocks.webp' %}" type="image/webp">
+        <img src="{% static 'img/brand/brand-rocks.jpg' %}" alt="Бежевый костюм GO TO в горах" width="1024" height="1024" loading="lazy" decoding="async">
+      </picture>
+    </figure>
+    <figure class="product__shot u-ratio-4-5">
+      <picture>
+        <source srcset="{% static 'img/brand/brand-embroidery.webp' %}" type="image/webp">
+        <img src="{% static 'img/brand/brand-embroidery.jpg' %}" alt="Вышивка GO TO GOLDENTOMORROW золотой нитью" width="1232" height="928" loading="lazy" decoding="async">
+      </picture>
+    </figure>
+  </div>
+</section>
+
+{% endblock %}

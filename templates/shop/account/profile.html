@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% comment %}Разметка перенесена из макета (tools/pages/account-profile.html):
+крошки, боковое меню, поля в две колонки. Раньше поля печатал сам Django
+через {{ field }} — выходили серые рамки браузера посреди страницы,
+ничего общего с остальным сайтом.{% endcomment %}
+
+{% block title %}Личные данные — GOLDENTOMORROW{% endblock %}
+{% block og_title %}Личные данные{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell">
+  <div class="pagehead">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <ol>
+        <li><a href="{% url 'shop:home' %}">Главная</a></li>
+        <li><span aria-current="page">Личные данные</span></li>
+      </ol>
+    </nav>
+    <h1 class="display pagehead__title">Личные данные</h1>
+  </div>
+
+  <div class="account">
+    {% include "shop/account/_nav.html" with active="profile" %}
+
+    <div class="account__panel">
+      <form class="form" method="post" data-validate novalidate>
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}
+        <p class="note note--error">{{ error }}</p>
+        {% endfor %}
+
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Имя</span>
+            <input class="field__control" type="text" name="first_name" autocomplete="given-name"
+                   placeholder="Елена" value="{{ form.first_name.value|default:'' }}">
+            {% if form.first_name.errors %}<span class="field__error">{{ form.first_name.errors|join:" " }}</span>{% endif %}
+          </label>
+          <label class="field">
+            <span class="field__label">Фамилия</span>
+            <input class="field__control" type="text" name="last_name" autocomplete="family-name"
+                   placeholder="Голденроуз" value="{{ form.last_name.value|default:'' }}">
+            {% if form.last_name.errors %}<span class="field__error">{{ form.last_name.errors|join:" " }}</span>{% endif %}
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field__label">Электронная почта</span>
+          <input class="field__control" type="email" name="email" autocomplete="email"
+                 placeholder="goldenrose@mail.ru" value="{{ form.email.value|default:'' }}">
+          <span class="field__hint">Новая почта заработает после кода из письма</span>
+          {% if form.email.errors %}<span class="field__error">{{ form.email.errors|join:" " }}</span>{% endif %}
+        </label>
+
+        {% comment %}Пароль нужен только при смене почты: по почте
+        восстанавливают пароль, и без этой проверки тот, кто сел за чужое
+        устройство с открытым сайтом, увёл бы учётную запись целиком.{% endcomment %}
+        <label class="field">
+          <span class="field__label">Текущий пароль</span>
+          <input class="field__control" type="password" name="password"
+                 autocomplete="current-password" placeholder="Только для смены почты">
+          <span class="field__hint">Заполните, если меняете почту. Для остального пароль не нужен</span>
+          {% if form.password.errors %}<span class="field__error">{{ form.password.errors|join:" " }}</span>{% endif %}
+        </label>
+
+        <label class="field">
+          <span class="field__label">Телефон</span>
+          <input class="field__control" type="tel" name="phone" autocomplete="tel"
+                 placeholder="+7 926 712 12 76" value="{{ form.phone.value|default:'' }}">
+          {% if form.phone.errors %}<span class="field__error">{{ form.phone.errors|join:" " }}</span>{% endif %}
+        </label>
+
+        {% comment %}Поле даты браузера: по нажатию открывается календарь, на
+        телефоне — привычный выбор даты. Вручную вводить не нужно. Значение
+        уходит в виде 1998-12-31; форма принимает и его, и 31.12.1998.
+        Будущую дату календарь выбрать не даст.{% endcomment %}
+        <label class="field">
+          <span class="field__label">Дата рождения</span>
+          <input class="field__control" type="date" name="birthday"
+                 min="1900-01-01" max="{% now 'Y-m-d' %}" value="{{ form.birthday.value|default:'' }}">
+          {% if form.birthday.errors %}<span class="field__error">{{ form.birthday.errors|join:" " }}</span>{% endif %}
+        </label>
+
+        <div class="form__actions">
+          <button class="btn" type="submit">Сохранить</button>
+          <a class="link small muted" href="#drop-account" data-drawer-open="drop-account">Удалить аккаунт</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% comment %}Удаление аккаунта — с подтверждением и только POST. По ссылке
+такое дёргают чужой страницей, и человек теряет учётную запись, ни разу
+её не нажав.{% endcomment %}
+{% block drawers %}
+<aside class="drawer" id="drop-account" data-drawer role="dialog" aria-modal="true"
+       aria-labelledby="drop-title" aria-hidden="true">
+  <div class="drawer__top">
+    <span class="label label--muted">Аккаунт</span>
+    <button class="btn-close" type="button" data-drawer-close aria-label="Закрыть">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 3 10 10M13 3 3 13"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer__body">
+    <h2 class="display display--2 drawer__title" id="drop-title">Удалить аккаунт</h2>
+    <p class="drawer__lead">
+      Профиль и адреса удалятся навсегда. Оформленные заказы
+      останутся — это бухгалтерский документ, но связь с вами в них
+      пропадёт. Восстановить учётную запись мы не сможем.
+    </p>
+
+    <form class="form" method="post" action="{% url 'shop:account_delete' %}">
+      {% csrf_token %}
+      {% comment %}Пароль — чтобы аккаунт не удалил тот, кто сел за чужое
+      устройство с открытым сайтом.{% endcomment %}
+      <label class="field">
+        <span class="field__label">Пароль</span>
+        <input class="field__control" type="password" name="password"
+               autocomplete="current-password" placeholder="Введите пароль" required>
+      </label>
+      <div class="form__actions">
+        <button class="btn btn--block" type="submit">Да, удалить</button>
+        <button class="link-action" type="button" data-drawer-close>Оставить как есть</button>
+      </div>
+    </form>
+  </div>
+</aside>
+{% endblock %}

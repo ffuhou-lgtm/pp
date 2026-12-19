@@ -1,0 +1,15 @@
+{% comment %} Кадр со всеми вариантами: AVIF первым, WebP запасным, JPEG последним.
+   Браузер берёт первый формат, который понимает. Варианты собирает
+   shop/images.py при загрузке файла; чего нет — того и нет в разметке. {% endcomment %}
+{% if sources.src %}
+<picture>
+  {% if sources.avif %}<source srcset="{% if sources.thumb_avif and card %}{{ sources.thumb_avif }}{% else %}{{ sources.avif }}{% endif %}" type="image/avif">{% endif %}
+  {% if sources.webp %}<source srcset="{% if sources.thumb_webp and card %}{{ sources.thumb_webp }}{% else %}{{ sources.webp }}{% endif %}" type="image/webp">{% endif %}
+  <img src="{% if sources.thumb and card %}{{ sources.thumb }}{% else %}{{ sources.src }}{% endif %}"
+       alt="{{ alt }}" width="{{ w|default:1024 }}" height="{{ h|default:1024 }}"
+       {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+</picture>
+{% else %}
+<img src="{{ placeholder }}" alt="{{ alt }}" width="{{ w|default:1024 }}" height="{{ h|default:1024 }}"
+     loading="lazy" decoding="async">
+{% endif %}

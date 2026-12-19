@@ -1,0 +1,67 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}GOLDENTOMORROW{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ txt.meta_description }}{% endblock %}">
+{% comment %} Канонический адрес — без строки запроса: иначе в него попадает
+   всё, что подставил посетитель, и поисковик видит сотни адресов
+   одной страницы. {% endcomment %}
+<link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+<meta name="theme-color" content="#14181e">
+<meta name="format-detection" content="telephone=no">
+
+<meta property="og:type" content="{% block og_type %}website{% endblock %}">
+<meta property="og:site_name" content="GOLDENTOMORROW">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="{% block og_title %}GOLDENTOMORROW{% endblock %}">
+<meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+<meta property="og:image" content="{% block og_image %}{% static 'img/hero/hero-home.jpg' %}{% endblock %}">
+<meta name="twitter:card" content="summary_large_image">
+
+{% comment %} Значки и манифест лежат в assets: у статической версии корень сайта —
+   папка проекта, а Django раздаёт только /static/. Прежний адрес
+   'img/../../favicon.svg' браузер сокращал до /favicon.svg, где ничего
+   нет, и значок не показывался ни на одной странице. {% endcomment %}
+<link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{% static 'apple-touch-icon.png' %}">
+<link rel="manifest" href="{% static 'site.webmanifest' %}">
+
+{% comment %} Кириллица Onest нужна каждой странице — просим заранее, чтобы текст
+   не мигнул подстановочным шрифтом {% endcomment %}
+<link rel="preload" as="font" type="font/woff2"
+      href="{% static 'fonts/onest-200-700-cyrillic.woff2' %}" crossorigin>
+{% block preload %}{% endblock %}
+
+{% comment %} Стили и скрипты склеены командой manage.py build_assets. Версию в имя
+   файла на сервере добавляет collectstatic. {% endcomment %}
+<link rel="stylesheet" href="{% static 'css/site.css' %}?v={{ assets_version }}">
+{% block styles %}{% endblock %}
+
+<script src="{% static 'js/site.js' %}?v={{ assets_version }}" defer></script>
+{% block scripts %}{% endblock %}
+{% block jsonld %}{% endblock %}
+</head>
+
+<body class="page{% block body_class %}{% endblock %}">
+{% include "partials/masthead.html" %}
+
+<main class="page__main" id="main">
+{% if messages %}
+  <div class="shell" role="status">
+    {% for message in messages %}
+      <p class="note note--{{ message.tags }}">{{ message }}</p>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% block content %}{% endblock %}
+</main>
+
+{% include "partials/colophon.html" %}
+{% include "partials/drawers.html" %}
+{% block drawers %}{% endblock %}
+</body>
+</html>

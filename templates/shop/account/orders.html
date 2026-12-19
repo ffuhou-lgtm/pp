@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load russian %}
+{% comment %}Разметка перенесена из макета (tools/pages/account-orders.html):
+крошки, боковое меню, заказ — раскрывающаяся строка с датой, номером и
+суммой, под ней снимки товаров и разбор по строкам. Раньше здесь были
+серые карточки .panel, которых в макете нет.{% endcomment %}
+
+{% block title %}Заказы — GOLDENTOMORROW{% endblock %}
+{% block og_title %}Заказы{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell">
+  <div class="pagehead">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <ol>
+        <li><a href="{% url 'shop:home' %}">Главная</a></li>
+        <li><span aria-current="page">Заказы</span></li>
+      </ol>
+    </nav>
+    <h1 class="display pagehead__title">Заказы</h1>
+  </div>
+
+  <div class="account">
+    {% include "shop/account/_nav.html" with active="orders" %}
+
+    <div class="account__panel account__panel--wide">
+      {% for order in orders %}
+      <article class="order">
+        {% comment %}Первый заказ раскрыт: он свежий, за ним и приходят.{% endcomment %}
+        <button class="order__head" type="button" data-accordion
+                aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"
+                aria-controls="order-{{ order.pk }}">
+          <span class="data">{{ order.created_at|date:"d.m.Y" }}</span>
+          <span class="data muted">№ {{ order.number }}</span>
+          <span class="data">{{ order.total|floatformat:0 }} ₽</span>
+        </button>
+
+        <div class="order__thumbs" aria-hidden="true">
+          {% for item in order.items.all %}{% if item.product %}
+          <img src="{{ item.product.still_url }}" alt="" width="42" height="56"
+               loading="lazy" decoding="async">
+          {% endif %}{% endfor %}
+        </div>
+
+        <div class="order__body" id="order-{{ order.pk }}" {% if not forloop.first %}hidden{% endif %}>
+          <p>{{ order.get_status_display }}. {{ order.items.count }}
+            {% plural order.items.count "позиция,позиции,позиций" %}.</p>
+
+          <dl class="order__rows">
+            <div class="order__row"><dt class="muted">Товары</dt>
+              <dd>{{ order.goods_total|floatformat:0 }} ₽</dd></div>
+            {% if order.shipping %}
+            <div class="order__row"><dt class="muted">Доставка</dt>
+              <dd>{{ order.shipping|floatformat:0 }} ₽</dd></div>
+            {% endif %}
+            <div class="order__row"><dt class="muted">Куда</dt>
+              <dd>{{ order.delivery_name }}{% if order.store %}, {{ order.store.name }}{% elif order.address %}, {{ order.address }}{% endif %}</dd></div>
+            {% comment %}Способ и состояние оплаты: оферта (п. 3.11) обещает, что
+            оно видно в кабинете, а меняет его заказчик в админке.{% endcomment %}
+            <div class="order__row"><dt class="muted">Оплата</dt>
+              <dd>{{ order.get_payment_display }}{% if order.customer_payment_state %} — {{ order.customer_payment_state }}{% endif %}{% if order.can_pay %} · <a class="link" href="{% url 'shop:pay' order.public_id %}">Оплатить</a>{% elif order.paid_attempt %} · <a class="link" href="{% url 'shop:pay_receipt' order.public_id %}">Квитанция</a>{% endif %}</dd></div>
+          </dl>
+        </div>
+      </article>
+      {% empty %}
+      <p class="account__empty">Заказов пока нет.</p>
+      {% endfor %}
+
+      <p class="u-mt-2">
+        <a class="link-action" href="{% url 'shop:catalog' %}">В каталог
+          <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 6h10M7 2l4 4-4 4"/></svg>
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

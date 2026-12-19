@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% comment %}Поля и текст — из окна регистрации в макете: имя и фамилия,
+телефон, почта, пароль. Повтора пароля в макете нет, поэтому его нет и
+здесь: человек видит то, что ему нарисовали.{% endcomment %}
+
+{% block title %}Создать аккаунт — GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell shell--narrow u-maxw-520">
+  <div class="pagehead">
+    <p class="eyebrow">Аккаунт</p>
+    <h1 class="display pagehead__title">Создать аккаунт</h1>
+  </div>
+
+  <p class="lead u-mb-2">
+    Займёт минуту. В кабинете — ваши заказы, адреса и возвраты.
+  </p>
+
+  <form class="form" method="post" data-validate novalidate>
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}
+    <p class="note note--error">{{ error }}</p>
+    {% endfor %}
+
+    <label class="field">
+      <span class="field__label">Имя и фамилия</span>
+      <input class="field__control" type="text" name="name" autocomplete="name"
+             placeholder="Елена Голденроуз" value="{{ form.name.value|default:'' }}" required>
+      {% if form.name.errors %}<span class="field__error">{{ form.name.errors|join:" " }}</span>{% endif %}
+    </label>
+
+    <label class="field">
+      <span class="field__label">Телефон</span>
+      <input class="field__control" type="tel" name="phone" autocomplete="tel"
+             placeholder="+7 926 712 12 76" value="{{ form.phone.value|default:'' }}" required>
+      {% if form.phone.errors %}<span class="field__error">{{ form.phone.errors|join:" " }}</span>{% endif %}
+    </label>
+
+    <label class="field">
+      <span class="field__label">Электронная почта</span>
+      <input class="field__control" type="email" name="email" autocomplete="email"
+             placeholder="goldenrose@mail.ru" value="{{ form.email.value|default:'' }}" required>
+      {% if form.email.errors %}<span class="field__error">{{ form.email.errors|join:" " }}</span>{% endif %}
+    </label>
+
+    {% comment %}Глазок «показать пароль» — кнопка рядом с полем, поэтому поле
+    подписано через <label for>, а не обёрнуто в <label>: кнопка внутри
+    подписи недопустима. Без скриптов кнопка скрыта
+    (static/js/modules/reveal.js).{% endcomment %}
+    <div class="field">
+      <label class="field__label" for="reg-password">Пароль</label>
+      <div class="field__secret">
+        <input class="field__control" type="password" name="password" id="reg-password"
+               autocomplete="new-password" placeholder="Не короче 6 символов" minlength="6" required>
+        <button class="field__reveal" type="button" data-reveal="reg-password" hidden
+                aria-label="Показать пароль" aria-pressed="false" aria-controls="reg-password">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path class="field__reveal-off" d="M4 4l16 16"/>
+          </svg>
+        </button>
+      </div>
+      {% if form.password.errors %}<span class="field__error">{{ form.password.errors|join:" " }}</span>{% endif %}
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="reg-password2">Пароль ещё раз</label>
+      <div class="field__secret">
+        <input class="field__control" type="password" name="password2" id="reg-password2"
+               autocomplete="new-password" placeholder="Повторите пароль" minlength="6" required
+               data-match="reg-password">
+        <button class="field__reveal" type="button" data-reveal="reg-password2" hidden
+                aria-label="Показать пароль" aria-pressed="false" aria-controls="reg-password2">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path class="field__reveal-off" d="M4 4l16 16"/>
+          </svg>
+        </button>
+      </div>
+      {% if form.password2.errors %}<span class="field__error">{{ form.password2.errors|join:" " }}</span>{% endif %}
+    </div>
+
+    <div class="form__actions">
+      <button class="btn btn--block" type="submit">Создать аккаунт</button>
+      <a class="link-action" href="{% url 'shop:login' %}">Уже есть аккаунт</a>
+    </div>
+  </form>
+
+  <p class="small muted u-mt-2">
+    Продолжая, вы принимаете <a class="link" href="{% url 'shop:terms' %}">пользовательское соглашение</a>,
+    <a class="link" href="{% url 'shop:offer' %}">оферту</a> и согласие на обработку персональных данных по
+    <a class="link" href="{% url 'shop:privacy' %}">политике конфиденциальности</a>.
+  </p>
+</div>
+{% endblock %}

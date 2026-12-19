@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% comment %}Вход в панель управления с сайта: сотрудник уже вошёл, но
+админка откроется только после пароля (main/views.py, admin_enter).
+Логин не спрашиваем — он известен; показываем, под кем входят.{% endcomment %}
+
+{% block title %}Панель управления — GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell shell--narrow u-maxw-520">
+  <div class="pagehead">
+    <p class="eyebrow">Для сотрудников</p>
+    <h1 class="display pagehead__title">Панель управления</h1>
+  </div>
+
+  <p class="lead u-mb-2">
+    Вы вошли как <strong>{{ user.email|default:user.username }}</strong>.
+    Чтобы открыть панель, введите пароль ещё раз{% if two_factor %}, а затем код из приложения на телефоне{% endif %}.
+  </p>
+
+  <form class="form" method="post" novalidate>
+    {% csrf_token %}
+    <label class="field">
+      <span class="field__label">Пароль</span>
+      <input class="field__control" type="password" name="password"
+             autocomplete="current-password" placeholder="Введите пароль" required autofocus>
+    </label>
+
+    <div class="form__actions">
+      <button class="btn btn--block" type="submit">Открыть панель</button>
+      <a class="link-action" href="{% url 'shop:account' %}">Вернуться в кабинет</a>
+    </div>
+  </form>
+
+  <p class="small muted u-mt-2">
+    Панель закроется сама после часа без действий — тогда пароль попросим снова.
+  </p>
+</div>
+{% endblock %}

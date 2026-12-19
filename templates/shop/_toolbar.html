@@ -1,0 +1,57 @@
+{% comment %}Служебная строка витрины: разделы, счётчик и сортировка.
+Перенесена из статической версии, но фильтр и сортировка уходят
+ссылками на сервер, а не разбираются в браузере — иначе на второй
+странице выборка была бы неполной.
+
+Ссылки собирает тег querystring: он меняет в адресе один параметр, а
+остальные оставляет. Раньше адрес собирался вручную из сортировки, раздела
+и запроса, и выбранные размер, цвет, материал и цена при каждом нажатии
+молча слетали.{% endcomment %}
+{% load russian %}
+<div class="toolbar">
+  <div class="toolbar__tags" data-tags>
+    <a class="toolbar__tag {% if active_category == 'all' %}is-active{% endif %}"
+       href="{% querystring category=None %}">Всё</a>
+    {% comment %}На поиске ярлык уводит в каталог (tag_url задан), на самой
+    витрине — сужает то, что уже открыто. Запрос при переходе в каталог
+    не тащим: он там ни к чему и только обнулял бы выдачу.{% endcomment %}
+    {% for cat in categories %}
+    <a class="toolbar__tag {% if not tag_url and active_category == cat.slug %}is-active{% endif %}"
+       href="{% if tag_url %}{{ tag_url }}?category={{ cat.slug }}&sort={{ active_sort }}{% else %}{% querystring category=cat.slug %}{% endif %}">{{ cat.name }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="toolbar__controls">
+    <span class="toolbar__count" data-count>{{ total }} {% plural total "позиция,позиции,позиций" %}</span>
+
+    {% comment %}Сортировка — выпадающий список из макета, а не select
+    браузера: тот выглядит по-своему в каждой системе и с остальной
+    вёрсткой не имеет ничего общего.
+
+    Пункты — ссылки, а не кнопки со скриптом: без него список всё равно
+    раскрыт разметкой, и сортировка работает. Выборку упорядочивает
+    сервер, иначе на второй странице она была бы неполной.{% endcomment %}
+    <div class="dropdown">
+      <button class="toolbar__btn" type="button" data-dropdown-trigger
+              aria-expanded="false" aria-haspopup="listbox">
+        <span data-dropdown-label>{{ sort_label }}</span>
+        <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="m3 5 4 4 4-4"/></svg>
+      </button>
+      <div class="dropdown__menu" role="listbox" aria-label="Сортировка">
+        {% for value, label in sorts %}
+        <a class="dropdown__item" role="option"
+           aria-selected="{% if active_sort == value %}true{% else %}false{% endif %}"
+           href="{% querystring sort=value %}">{{ label }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% comment %}Кнопка открывает окно фильтров. Число рядом — сколько
+    условий уже наложено: иначе, уйдя со страницы и вернувшись, человек
+    не понимает, почему товаров мало.{% endcomment %}
+    <button class="toolbar__btn" type="button" data-drawer-open="filters" aria-haspopup="dialog">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 4h10M4 7h6M5.5 10h3"/></svg>
+      <span>Фильтры{% if filters_on %} · {{ filters_on }}{% endif %}</span>
+    </button>
+  </div>
+</div>

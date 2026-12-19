@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static russian %}
+
+{% comment %}Разметка перенесена из tools/pages/home.html дословно: первый
+экран, блоки коллекций, кадр-разделитель со ссылкой на «О бренде» и три
+факта о производстве. Данные приходят из базы.{% endcomment %}
+
+{% block title %}GOLDENTOMORROW — одежда, сшитая в Москве{% endblock %}
+{% block body_class %} page--film page--intro{% endblock %}
+{% block preload %}<link rel="preload" as="image" href="{% static 'video/intro-poster.jpg' %}?v={{ assets_version }}" media="(min-aspect-ratio: 3/4)" fetchpriority="high">
+<link rel="preload" as="image" href="{% static 'video/intro-tall-poster.jpg' %}?v={{ assets_version }}" media="(max-aspect-ratio: 3/4)" fetchpriority="high">{% endblock %}
+
+{% block content %}
+{% comment %}Первый экран на весь экран. При каждом заходе поверх обложки
+играет ролик-заставка (static/js/modules/film.js): он заканчивается
+ровно на кадре обложки, поэтому переход незаметен. Адрес ролика в data-src:
+браузер не качает его, пока скрипт не решит, что ролик нужен.{% endcomment %}
+<section class="stage stage--film" aria-label="Коллекция GO TO">
+  <div class="stage__media">
+    <picture>
+      {% comment %}Телефон стоя — своя, вертикальная обложка: последний кадр
+      вертикального ролика. Горизонтальная, обрезанная до узкой полосы,
+      показывала бы героиню наполовину.{% endcomment %}
+      <source media="(max-aspect-ratio: 3/4)" srcset="{% static 'img/hero/hero-home-tall.avif' %}?v={{ assets_version }}" type="image/avif">
+      <source media="(max-aspect-ratio: 3/4)" srcset="{% static 'img/hero/hero-home-tall.webp' %}?v={{ assets_version }}" type="image/webp">
+      <source media="(max-aspect-ratio: 3/4)" srcset="{% static 'img/hero/hero-home-tall.jpg' %}?v={{ assets_version }}">
+      <source srcset="{% static 'img/hero/hero-home.avif' %}?v={{ assets_version }}" type="image/avif">
+      <source srcset="{% static 'img/hero/hero-home.webp' %}?v={{ assets_version }}" type="image/webp">
+      <img src="{% static 'img/hero/hero-home.jpg' %}?v={{ assets_version }}" alt="Девушка в бордовом платье из футера на крыльце деревянного дома под первым снегом" width="1280" height="720" decoding="async">
+    </picture>
+    {% comment %}Первый кадр ролика — отдельной картинкой, чтобы у телефона
+    был свой, вертикальный: у атрибута poster нет вариантов под экран.
+    Ролик проявляется поверх него, когда пошёл.{% endcomment %}
+    <div class="stage__film" data-film>
+      <picture>
+        <source media="(max-aspect-ratio: 3/4)" srcset="{% static 'video/intro-tall-poster.jpg' %}?v={{ assets_version }}">
+        <img src="{% static 'video/intro-poster.jpg' %}?v={{ assets_version }}" alt="" width="1280" height="720" decoding="async">
+      </picture>
+      <video class="stage__video" muted playsinline preload="none" aria-hidden="true"
+             data-film-video data-src="{% static 'video/intro.mp4' %}?v={{ assets_version }}"
+             data-src-tall="{% static 'video/intro-tall.mp4' %}?v={{ assets_version }}"></video>
+    </div>
+  </div>
+  {% comment %}Кнопку показывает скрипт, когда ролик пошёл: без скрипта
+  ролика нет и пропускать нечего.{% endcomment %}
+  <button class="stage__skip" type="button" data-film-skip hidden>Пропустить
+    <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 2l5 4-5 4M10 2v8"/></svg>
+  </button>
+  <div class="stage__veil"></div>
+  <h1 class="visually-hidden">GOLDENTOMORROW — одежда, сшитая в Москве</h1>
+  <div class="stage__strip">
+    {% comment %}Надписи — из «Текстов сайта»; пустая просто не выводится.{% endcomment %}
+    {% if txt.season %}<span>{{ txt.season }}</span>{% endif %}
+    {% if txt.home_strip_place %}<span>{{ txt.home_strip_place }}</span>{% endif %}
+    {% if txt.home_strip_note %}<span>{{ txt.home_strip_note }}</span>{% endif %}
+    <a href="#new">Смотреть коллекцию
+      <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 1v10M2 7l4 4 4-4"/></svg>
+    </a>
+  </div>
+</section>
+
+{% for block in blocks %}
+{% if block.plate_before %}
+<section class="shell shell--wide" aria-labelledby="atelier-title">
+  <figure class="plate">
+    <picture>
+      <source srcset="{% static 'img/brand/brand-machine.avif' %}" type="image/avif">
+      <source srcset="{% static 'img/brand/brand-machine.webp' %}" type="image/webp">
+      <img src="{% static 'img/brand/brand-machine.jpg' %}" alt="Вышивальная машина выкладывает логотип GO TO золотой нитью" width="1456" height="816" loading="lazy" decoding="async">
+    </picture>
+    <figcaption class="plate__caption">
+      {% if txt.home_plate_eyebrow %}<p class="eyebrow u-on-dark-quiet">{{ txt.home_plate_eyebrow }}</p>{% endif %}
+      <h2 class="display band__title" id="atelier-title">{{ txt.home_plate_title }}</h2>
+      <p class="u-mt-125">
+        <a class="link-action u-on-dark" href="{% url 'shop:about' %}">Как мы шьём
+          <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 6h10M7 2l4 4-4 4"/></svg>
+        </a>
+      </p>
+    </figcaption>
+  </figure>
+</section>
+{% endif %}
+
+{% if block.facts_before %}
+<section class="shell shell--wide" aria-label="Коротко о производстве">
+  {% comment %}Три факта — из «Текстов сайта». Число дней на возврат берётся из
+  «Настроек магазина»: это тот же срок, по которому сайт принимает заявки.
+  Факт с пустой крупной надписью не выводится.{% endcomment %}
+  <div class="facts">
+    {% if txt.home_fact1_value %}
+    <div class="facts__item">
+      <span class="facts__value">{{ txt.home_fact1_value }}</span>
+      <p class="facts__text">{{ txt.home_fact1_text }}</p>
+    </div>
+    {% endif %}
+    {% if shop_settings.return_days %}
+    <div class="facts__item">
+      <span class="facts__value">{{ shop_settings.return_days }} {% plural shop_settings.return_days "день,дня,дней" %}</span>
+      <p class="facts__text">{{ txt.home_fact2_text }}</p>
+    </div>
+    {% endif %}
+    {% if txt.home_fact3_value %}
+    <div class="facts__item">
+      <span class="facts__value">{{ txt.home_fact3_value }}</span>
+      <p class="facts__text">{{ txt.home_fact3_text }}</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if block.items %}
+<section class="band home-collection shell shell--wide"{% if block.anchor %} id="new"{% endif %}
+         aria-labelledby="b{{ forloop.counter }}-title">
+  <div class="band__head">
+    <div>
+      <p class="eyebrow">{{ block.eyebrow }} · {{ block.total }} {% plural block.total "позиция,позиции,позиций" %}</p>
+      <h2 class="display band__title" id="b{{ forloop.counter }}-title">{{ block.title }}</h2>
+    </div>
+    <a class="link-action" href="{{ block.href }}">Весь раздел
+      <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 6h10M7 2l4 4-4 4"/></svg>
+    </a>
+  </div>
+
+  <div class="rack rack--{{ block.columns|default:4 }}">
+    {% for item in block.items %}{% include "shop/_lookcard.html" with item=item heading="h3" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endfor %}
+{% endblock %}

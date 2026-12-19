@@ -1,0 +1,29 @@
+{% comment %}Боковое меню кабинета — из макета (tools/pages/account-*.html).
+Один партиал на все страницы: раньше его вовсе не было на заказах,
+адресах и личных данных, а на остальных он был скопирован дважды и уже
+начал расходиться.
+
+Активный раздел приходит переменной active — по ней ставится
+aria-current, от которого зависит и подсветка в стилях.
+
+«Выйти» в макете простая ссылка, но так выход дёргают чужой страницей
+через картинку: человека молча выкидывает из учётной записи. Здесь это
+кнопка формы, а display:contents оставляет её на своём месте в сетке.
+{% endcomment %}
+<nav class="account-nav" aria-label="Разделы кабинета">
+  <a class="account-nav__link" href="{% url 'shop:account_orders' %}"
+     {% if active == 'orders' %}aria-current="page"{% endif %}>Заказы</a>
+  <a class="account-nav__link" href="{% url 'shop:account_addresses' %}"
+     {% if active == 'addresses' %}aria-current="page"{% endif %}>Адреса</a>
+  <a class="account-nav__link" href="{% url 'shop:account_profile' %}"
+     {% if active == 'profile' %}aria-current="page"{% endif %}>Личные данные</a>
+  <a class="account-nav__link" href="{% url 'shop:account_returns' %}"
+     {% if active == 'returns' %}aria-current="page"{% endif %}>Возвраты</a>
+  {% if user.is_staff and user.is_active %}
+  <a class="account-nav__link" href="{% url 'shop:admin_enter' %}">Панель управления</a>
+  {% endif %}
+  <form class="u-contents" method="post" action="{% url 'shop:logout' %}">
+    {% csrf_token %}
+    <button class="account-nav__link account-nav__out" type="submit">Выйти</button>
+  </form>
+</nav>

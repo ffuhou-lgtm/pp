@@ -1,0 +1,17 @@
+{% load static %}{% comment %}
+Значки платёжных систем. Требование банка-эквайера «Авангард» («Требуемый
+текст на сайте»): логотипы — на главной (они в подвале каждой страницы),
+на странице «Оплата» и рядом с кнопкой оплаты. Картинки — из архива банка,
+подготовлены в static/img/payments: высота 64 px, на сайте 32 px.
+
+Значок СБП — только когда включена онлайн-оплата и СБП (online_sbp): сайт
+обещает лишь те способы, что есть на оформлении. Рядом с кнопкой карты он не
+нужен (card_only). Картой можно заплатить и
+сейчас — курьеру или в офисе, поэтому значки карт стоят всегда.
+{% endcomment %}
+<ul class="paylogos" aria-label="Принимаем к оплате">
+  <li><img src="{% static 'img/payments/visa.png' %}" alt="Visa" width="52" height="32" loading="lazy" decoding="async"></li>
+  <li><img src="{% static 'img/payments/mastercard.png' %}" alt="Mastercard" width="52" height="32" loading="lazy" decoding="async"></li>
+  <li><img src="{% static 'img/payments/mir.png' %}" alt="Мир" width="114" height="32" loading="lazy" decoding="async"></li>
+  {% if online_sbp and not card_only %}<li><img src="{% static 'img/payments/sbp.png' %}" alt="СБП — система быстрых платежей" width="64" height="32" loading="lazy" decoding="async"></li>{% endif %}
+</ul>

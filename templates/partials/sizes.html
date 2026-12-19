@@ -1,0 +1,50 @@
+{% comment %}Таблица размеров. Перенесена из
+   tools/partials/drawers-shop.html: при переходе на Django
+   подключался только второй партиал со шторками, и таблица
+   потерялась.{% endcomment %}
+{% load static %}
+<!-- Таблица размеров -->
+<aside class="drawer" id="sizes" data-drawer role="dialog" aria-modal="true" aria-labelledby="sizes-title" aria-hidden="true">
+  <div class="drawer__top">
+    <span class="label label--muted">Размеры</span>
+    <button class="btn-close" type="button" data-drawer-close aria-label="Закрыть таблицу размеров">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 3 10 10M13 3 3 13"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer__body">
+    <h2 class="display display--2 drawer__title" id="sizes-title">Как выбрать размер</h2>
+    <p class="drawer__lead">Мерки снимайте по телу, не поверх одежды. Свитшоты и худи сидят свободно, берите свой обычный размер.</p>
+
+    <div class="fold">
+      <div class="fold__item">
+        <button class="fold__trigger" type="button" data-accordion aria-expanded="true" aria-controls="s-women">Женские размеры</button>
+        <div class="fold__panel" id="s-women">
+          <ul>
+            <li>XS — грудь 82, талия 62, бёдра 88</li>
+            <li>S — грудь 86, талия 66, бёдра 92</li>
+            <li>M — грудь 90, талия 70, бёдра 96</li>
+            <li>L — грудь 94, талия 74, бёдра 100</li>
+            <li>XL — грудь 98, талия 78, бёдра 104</li>
+          </ul>
+        </div>
+      </div>
+      <div class="fold__item">
+        <button class="fold__trigger" type="button" data-accordion aria-expanded="false" aria-controls="s-men">Мужские размеры</button>
+        <div class="fold__panel" id="s-men" hidden>
+          <ul>
+            <li>S — грудь 96, талия 80</li>
+            <li>M — грудь 100, талия 84</li>
+            <li>L — грудь 104, талия 88</li>
+            <li>XL — грудь 108, талия 92</li>
+            <li>XXL — грудь 112, талия 96</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="small muted u-mt-175">
+      Сомневаетесь между двумя размерами? Напишите нам, подскажем по конкретной модели.
+    </p>
+  </div>
+</aside>

@@ -1,0 +1,115 @@
+{% comment %}Окно фильтров — из макета (tools/partials/drawers-shop.html).
+Отличие от макета: числа и образцы цвета не зашиты в разметку, а считаются
+по каталогу. Раздел, в котором нечего выбирать, не показывается — пустая
+графа хуже её отсутствия.
+
+Форма GET: фильтры остаются в адресе, и ссылку на отобранное можно
+переслать. Раздел, запрос и сортировку тащим скрытыми полями, иначе они
+терялись бы при каждом применении.{% endcomment %}
+{% load russian %}
+<aside class="drawer" id="filters" data-drawer role="dialog" aria-modal="true"
+       aria-labelledby="filters-title" aria-hidden="true">
+  <div class="drawer__top">
+    <span class="label label--muted" id="filters-title">Фильтры</span>
+    <button class="btn-close" type="button" data-drawer-close aria-label="Закрыть фильтры">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 3 10 10M13 3 3 13"/></svg>
+    </button>
+  </div>
+
+  <form class="drawer__body" method="get">
+    {% if active_category != 'all' %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+    {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+    {% if active_sort %}<input type="hidden" name="sort" value="{{ active_sort }}">{% endif %}
+
+    <div class="filters">
+      <div class="filters__group">
+        <button class="filters__toggle" type="button" data-accordion
+                aria-expanded="{% if price_min or price_max %}true{% else %}false{% endif %}"
+                aria-controls="f-price">Цена</button>
+        <div class="filters__panel" id="f-price" {% if not price_min and not price_max %}hidden{% endif %}>
+          <div class="form__row">
+            <label class="field">
+              <span class="field__label">От</span>
+              <input class="field__control" type="number" name="price-min" min="0"
+                     placeholder="990" value="{{ price_min }}">
+            </label>
+            <label class="field">
+              <span class="field__label">До</span>
+              <input class="field__control" type="number" name="price-max" min="0"
+                     placeholder="12 000" value="{{ price_max }}">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      {% if facet_colors %}
+      <div class="filters__group">
+        <button class="filters__toggle" type="button" data-accordion aria-expanded="true"
+                aria-controls="f-color">Цвет</button>
+        <div class="filters__panel" id="f-color">
+          <div class="swatches">
+            {% for color in facet_colors %}
+            <label class="swatch">
+              <input type="checkbox" name="color" value="{{ color.slug }}"
+                     {% if color.slug in picked_colors %}checked{% endif %}>
+              <svg class="swatch__chip" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect width="22" height="22" fill="{{ color.hex }}"/></svg>
+              <span>{{ color.name }} <span class="swatch__count">{{ color.total }}</span></span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% if facet_sizes %}
+      <div class="filters__group">
+        <button class="filters__toggle" type="button" data-accordion
+                aria-expanded="{% if picked_sizes %}true{% else %}false{% endif %}"
+                aria-controls="f-size">Размер</button>
+        <div class="filters__panel" id="f-size" {% if not picked_sizes %}hidden{% endif %}>
+          <div class="swatches">
+            {% for size in facet_sizes %}
+            <label class="check">
+              <input type="checkbox" name="size" value="{{ size.label }}"
+                     {% if size.label in picked_sizes %}checked{% endif %}>
+              <span class="check__box" aria-hidden="true"></span>
+              <span>{{ size.label }} <span class="swatch__count">{{ size.total }}</span></span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% comment %}Материал показываем, только когда он у товаров проставлен:
+      придумывать за швею состав ткани нельзя.{% endcomment %}
+      {% if facet_materials %}
+      <div class="filters__group">
+        <button class="filters__toggle" type="button" data-accordion
+                aria-expanded="{% if picked_materials %}true{% else %}false{% endif %}"
+                aria-controls="f-material">Материал</button>
+        <div class="filters__panel" id="f-material" {% if not picked_materials %}hidden{% endif %}>
+          <div class="swatches">
+            {% for row in facet_materials %}
+            <label class="check">
+              <input type="checkbox" name="material" value="{{ row.material }}"
+                     {% if row.material in picked_materials %}checked{% endif %}>
+              <span class="check__box" aria-hidden="true"></span>
+              <span>{{ row.material }} <span class="swatch__count">{{ row.total }}</span></span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="form__actions u-w-full">
+      <button class="btn btn--block" type="submit">Показать {{ total }} {% plural total "позицию,позиции,позиций" %}</button>
+      {% comment %}«Сбросить» — ссылка на ту же страницу без фильтров, а не
+      type="reset": тот лишь очистил бы поля, оставив выдачу отфильтрованной.
+      Адрес относительный: на поиске человек остаётся на поиске.{% endcomment %}
+      <a class="link-action" href="?{% if active_category != 'all' %}category={{ active_category }}&{% endif %}{% if query %}q={{ query|urlencode }}&{% endif %}sort={{ active_sort }}">Сбросить всё</a>
+    </div>
+  </form>
+</aside>

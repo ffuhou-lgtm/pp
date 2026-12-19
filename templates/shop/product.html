@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% comment %}Разметка перенесена из статической версии дословно — см.
+product_page() в tools/build.py. Те же классы, тот же порядок блоков, те
+же раскрывашки «Состав и уход» и «Доставка и возврат». Отличие одно:
+данные приходят из базы, а размеры знают про остаток.{% endcomment %}
+
+{% block title %}{{ product.name }} — {{ product.price|floatformat:0 }} ₽ | GOLDENTOMORROW{% endblock %}
+{% block description %}{{ product.name }}. Размеры {% for s in sizes %}{{ s.label }}{% if not forloop.last %}, {% endif %}{% endfor %}. Сшито в Москве.{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ product.name }}{% endblock %}
+{% block og_image %}{{ product.still_url }}{% endblock %}
+{% comment %}Разметка товара для поисковиков — main/seo.py: фото, цена, наличие,
+доставка, возврат. Раньше была microdata прямо в вёрстке; Google просил
+больше полей, а вложенные доставку и возврат в ней не собрать.{% endcomment %}
+{% block jsonld %}<script type="application/ld+json">{{ schema }}</script>{% endblock %}
+
+{% block content %}
+<div class="shell shell--wide">
+  <nav class="crumbs u-pt-15" aria-label="Хлебные крошки">
+    <ol>
+      <li><a href="{% url 'shop:home' %}">Главная</a></li>
+      <li><a href="{{ section_href }}">{{ section }}</a></li>
+      <li><span aria-current="page">{{ product.name }}</span></li>
+    </ol>
+  </nav>
+
+  <article class="product">
+
+    {% comment %}Кадры. На компьютере идут столбиком, на телефоне листаются
+    вбок одним кадром со счётчиком. Фото (data-photo) открываются на весь
+    экран — modules/viewer.js; без скрипта это обычные картинки.{% endcomment %}
+    <div class="product__media" data-gallery>
+    <div class="product__gallery">
+      <figure class="product__shot product__shot--contain" data-photo>
+        {% include "shop/_picture.html" with sources=product.still_sources eager=True alt=product.still_alt|default:product.name placeholder=product.still_url %}
+      </figure>
+      {% comment %}Видео — сразу после обложки. Без скрипта у ролика обычные
+      кнопки браузера и он не качается, пока его не запустят. Со скриптом
+      (static/js/modules/clip.js) идёт сам, пока его видно на экране.
+      Обложки нет — грузим только начало файла, чтобы был виден первый кадр.{% endcomment %}
+      {% for clip in videos %}{% if clip.file_url %}
+      <figure class="product__shot product__shot--video">
+        <video class="product__video" src="{{ clip.file_url }}"{% if clip.poster_url %} poster="{{ clip.poster_url }}" preload="none"{% else %} preload="metadata"{% endif %}
+               muted loop playsinline controls data-product-video aria-label="Видео: {{ product.name }}"></video>
+      </figure>{% endif %}
+      {% endfor %}
+      {% for look in looks %}
+      <figure class="product__shot" data-photo>
+        {% include "shop/_picture.html" with sources=look.sources alt=look.alt|default:product.name w=960 h=1280 eager=False placeholder=look.image_url %}
+      </figure>
+      {% endfor %}
+    </div>
+    </div>
+
+    <aside class="product__panel">
+      <p class="eyebrow">{{ section }}</p>
+      <h1 class="display display--2 product__name">{{ product.name }}</h1>
+
+      <p class="product__price">
+        {% if product.has_discount %}<del class="dim u-mr-05em">{{ product.old_price|floatformat:0 }} ₽</del>{% endif %}{{ product.price|floatformat:0 }} ₽
+      </p>
+      {% if not product.in_stock %}<p class="product__stock">Временно нет в наличии</p>{% endif %}
+
+      <form method="post" action="{% url 'shop:cart_add' %}" id="buy">
+        {% csrf_token %}
+        <input type="hidden" name="slug" value="{{ product.slug }}">
+
+        <p class="label label--muted u-block u-mb-075">Размер</p>
+
+        {% comment %}Размер — подпись поверх скрытой радиокнопки: выглядит
+        кнопкой, а выбор уходит формой без единой строки JS. Распроданный
+        размер приходит отключённым — его нельзя выбрать в принципе.{% endcomment %}
+        <div class="product__sizes" data-sizes>
+          {% for size in sizes %}
+          <label class="product__size{% if not size.stock %} product__size--out{% endif %}"
+                 {% if not size.stock %}title="Этого размера сейчас нет"{% endif %}>
+            <input type="radio" name="size" value="{{ size.label }}" class="visually-hidden"
+                   {% if not size.stock %}disabled{% endif %} required>
+            <span>{{ size.label }}</span>
+          </label>
+          {% empty %}
+          <p class="small muted">Размеры уточняются</p>
+          {% endfor %}
+        </div>
+
+        {% if product.in_stock %}<p class="product__note">Выберите размер, чтобы положить в корзину.</p>{% endif %}
+
+        <button class="btn btn--block" type="submit"
+                {% if not product.in_stock %}disabled{% endif %}>
+          {% if product.in_stock %}Добавить в корзину{% else %}Нет в наличии{% endif %}
+        </button>
+      </form>
+
+      <p class="u-mt-125">
+        <a class="link-action" href="#sizes" data-drawer-open="sizes">Таблица размеров
+          <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 6h10M7 2l4 4-4 4"/></svg>
+        </a>
+      </p>
+
+      <div class="product__meta">
+        <p class="product__art">Арт. {{ product.article }}</p>
+        {% if product.description %}<p>{{ product.description|linebreaksbr }}</p>{% endif %}
+
+        <div class="fold u-mt-175">
+          <div class="fold__item">
+            <button class="fold__trigger" type="button" data-accordion aria-expanded="false" aria-controls="p-details">Состав и уход</button>
+            <div class="fold__panel" id="p-details" hidden>
+              {% if product.care_lines %}
+              <ul>
+                {% for line in product.care_lines %}<li>{{ line }}</li>{% endfor %}
+              </ul>
+              {% else %}
+              <p>Уточните у нас по телефону{% if txt.phone %} <a class="link" href="{{ txt.phone_href }}">{{ txt.phone }}</a>{% endif %}.</p>
+              {% endif %}
+            </div>
+          </div>
+          <div class="fold__item">
+            <button class="fold__trigger" type="button" data-accordion aria-expanded="false" aria-controls="p-delivery">Доставка и возврат</button>
+            <div class="fold__panel" id="p-delivery" hidden>
+              <p>{{ product.delivery_text|linebreaksbr }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    {% comment %}Телефон: панель покупки закреплена внизу экрана, как у Lichi, —
+    не нужно листать до размеров. Кнопки работают с той же формой #buy, размер —
+    та же радиокнопка, что в списке выше. Панель показывает скрипт
+    (modules/product.js); без него остаётся обычная кнопка в форме.{% endcomment %}
+    <div class="buybar" data-buybar hidden>
+      {% if product.in_stock %}
+      <button class="buybar__size" type="button" data-sheet-open aria-haspopup="dialog">
+        <span class="buybar__label">Размер</span>
+        <span class="buybar__value" data-buybar-size>Выбрать</span>
+      </button>
+      <button class="btn buybar__add" type="submit" form="buy" data-buybar-add>В корзину · {{ product.price|floatformat:0 }} ₽</button>
+      {% else %}
+      <p class="buybar__out">Временно нет в наличии</p>
+      {% endif %}
+    </div>
+
+    {% if product.in_stock %}
+    <dialog class="sheet" data-sheet aria-labelledby="sheet-title">
+      <div class="sheet__body">
+        <div class="sheet__top">
+          <h2 class="label" id="sheet-title">Выберите размер</h2>
+          <button class="sheet__close" type="button" data-sheet-close aria-label="Закрыть">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M2 2l10 10M12 2 2 12"/></svg>
+          </button>
+        </div>
+        <div class="sheet__sizes">
+          {% for size in sizes %}
+          <button class="product__size{% if not size.stock %} product__size--out{% endif %}" type="button"
+                  data-sheet-size="{{ size.label }}" aria-pressed="false"{% if not size.stock %} disabled title="Этого размера сейчас нет"{% endif %}>{{ size.label }}</button>
+          {% endfor %}
+        </div>
+        <a class="link-action" href="#sizes" data-drawer-open="sizes">Таблица размеров
+          <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 6h10M7 2l4 4-4 4"/></svg>
+        </a>
+      </div>
+    </dialog>
+    {% endif %}
+  </article>
+</div>
+
+{% if related %}
+<section class="band band--rule shell shell--wide" aria-labelledby="related-title">
+  <div class="band__head">
+    <div>
+      <p class="eyebrow">К этому берут</p>
+      <h2 class="display display--2 band__title" id="related-title">Из той же коллекции</h2>
+    </div>
+  </div>
+
+  <div class="rack rack--4">
+    {% for item in related %}{% include "shop/_lookcard.html" with item=item %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block drawers %}{% include "partials/sizes.html" %}{% endblock %}

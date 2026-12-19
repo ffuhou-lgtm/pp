@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% comment %}Квитанция об оплате через банк (main/views_pay.py). Это подтверждение от
+магазина, а не кассовый чек: чек по 54-ФЗ формирует онлайн-касса и присылает
+покупателю на почту. Открывается по случайному ключу заказа, поэтому телефона,
+адреса и почты покупателя здесь нет.{% endcomment %}
+
+{% block title %}Квитанция по заказу {{ order.number }} — GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell shell--narrow u-maxw-520 u-py-hero">
+  <p class="eyebrow">Квитанция об оплате</p>
+  <h1 class="display">Заказ {{ order.number }}</h1>
+
+  <dl class="receipt u-mt-15">
+    <div><dt>Продавец</dt><dd>{{ txt.company_name }}{% if txt.company_inn %}, {{ txt.company_inn }}{% endif %}</dd></div>
+    <div><dt>Оплачено</dt><dd>{{ attempt.paid_at|date:"d.m.Y H:i" }}</dd></div>
+    <div><dt>Способ</dt><dd>{{ attempt.get_method_display }}, ПАО АКБ «Авангард»</dd></div>
+    {% if attempt.auth_code %}<div><dt>Код авторизации</dt><dd>{{ attempt.auth_code }}</dd></div>{% endif %}
+    {% if attempt.rrn %}<div><dt>Номер операции (RRN)</dt><dd>{{ attempt.rrn }}</dd></div>{% endif %}
+  </dl>
+
+  <ul class="summary__items u-mt-15">
+    {% for item in items %}
+    <li>{{ item.product_name }}{% if item.size %}, {{ item.size }}{% endif %} × {{ item.quantity }}
+      <span>{{ item.subtotal|floatformat:"-2" }} ₽</span></li>
+    {% endfor %}
+    {% if order.shipping %}<li>Доставка <span>{{ order.shipping|floatformat:"-2" }} ₽</span></li>{% endif %}
+  </ul>
+  <p class="u-mt-1"><strong>Итого оплачено: {{ order.total|floatformat:"-2" }} ₽</strong></p>
+
+  {% for возврат in refunds %}
+  <p class="small">Возвращено {{ возврат.amount|floatformat:"-2" }} ₽ — {{ возврат.created_at|date:"d.m.Y" }}{% if возврат.state == "pending" %}, банк проводит возврат{% endif %}.</p>
+  {% endfor %}
+
+  <p class="small muted u-mt-15">
+    Это подтверждение оплаты от магазина.{% if fiscal %} Кассовый чек онлайн-касса присылает
+    отдельным письмом на почту, указанную в заказе. Если письма нет, проверьте папку «Спам»
+    или напишите нам.{% endif %}
+  </p>
+</div>
+{% endblock %}

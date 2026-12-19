@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% comment %}Заявки на возврат: свои заявки и заказы, по которым вещь ещё можно
+вернуть.{% endcomment %}
+
+{% block title %}Возвраты — GOLDENTOMORROW{% endblock %}
+{% block og_title %}Возвраты{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell">
+  <div class="pagehead">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <ol>
+        <li><a href="{% url 'shop:home' %}">Главная</a></li>
+        <li><span aria-current="page">Возвраты</span></li>
+      </ol>
+    </nav>
+    <h1 class="display pagehead__title">Возвраты</h1>
+  </div>
+
+  <div class="account">
+    {% include "shop/account/_nav.html" with active="returns" %}
+
+    <div class="account__panel account__panel--wide">
+      {% for заявка in requests %}
+      <article class="order">
+        <div class="order__head">
+          <span class="data">{{ заявка.created_at|date:"d.m.Y" }}</span>
+          <span class="data muted">Заказ № {{ заявка.order.number }}</span>
+          <span class="data">{{ заявка.get_status_display }}</span>
+        </div>
+        <div class="order__body">
+          <ul>
+            {% for item in заявка.items.all %}
+            <li>{{ item.order_item.product_name }}{% if item.order_item.size %}, размер {{ item.order_item.size }}{% endif %} × {{ item.quantity }}</li>
+            {% endfor %}
+          </ul>
+          <p class="small">Причина: {{ заявка.reason }}</p>
+          {% if заявка.answer %}<p class="small muted">Ответ магазина: {{ заявка.answer }}</p>{% endif %}
+          {% for возврат in заявка.refunds.all %}
+          <p class="small">Возвращено {{ возврат.amount|floatformat:"-2" }} ₽ — {{ возврат.created_at|date:"d.m.Y" }}, {{ возврат.get_method_display|lower }}.</p>
+          {% empty %}
+          {% comment %}Сроки из оферты — пока они не прошли: прошедшая дата читалась бы
+          как обещание, которое уже нарушено. Просрочку видит магазин (панель, письмо).{% endcomment %}
+          {% if not заявка.overdue %}
+          {% if заявка.status == "new" %}
+          <p class="small muted">Ответим до {{ заявка.answer_due|date:"d.m.Y" }}, деньги вернём до {{ заявка.refund_due|date:"d.m.Y" }}.</p>
+          {% elif заявка.status == "approved" or заявка.status == "received" %}
+          <p class="small muted">Деньги вернём до {{ заявка.refund_due|date:"d.m.Y" }}.</p>
+          {% endif %}
+          {% endif %}
+          {% endfor %}
+        </div>
+      </article>
+      {% empty %}
+      <p class="account__empty">
+        Открытых возвратов нет. Вернуть вещь можно в течение {{ days }} дн. после получения заказа.
+      </p>
+      {% endfor %}
+
+      {% if orders %}
+      <h2 class="display display--3 u-mt-25">Из каких заказов можно вернуть</h2>
+      <ul class="cart__list">
+        {% for order in orders %}
+        <li class="cart-line">
+          <div>
+            <h3 class="cart-line__title">Заказ № {{ order.number }}</h3>
+            <p class="cart-line__meta">{{ order.created_at|date:"d.m.Y" }} · {{ order.total|floatformat:0 }} ₽</p>
+          </div>
+          <p class="cart-line__sum">
+            <a class="link-action" href="{% url 'shop:account_return_new' order.pk %}">Оформить возврат</a>
+          </p>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

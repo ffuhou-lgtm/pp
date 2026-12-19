@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static russian %}
+
+{% block title %}{{ title }} — GOLDENTOMORROW{% endblock %}
+{% block og_title %}{{ title }}{% endblock %}
+
+{% block content %}
+{% comment %}Баннер показываем всегда: заголовок h1 живёт внутри него, и
+под условием страница коллекции оставалась вовсе без заголовка.{% endcomment %}
+<section class="band-hero" aria-labelledby="catalog-title">
+  {% comment %}Баннер лежит в статике, а не в media: его варианты собраны
+  заранее скриптом tools/make-avif.py. Адреса приходят готовыми из модели —
+  склеивать их в разметке из STATIC_URL нельзя, такой переменной в
+  контексте нет.{% endcomment %}
+  {% comment %}На мониторе шире 1920 px кадр и ролик стоят по центру в ширину
+  1920, как на обычном мониторе, а по бокам — тот же кадр, размытый
+  (band-hero__ambient). Растянутый на всю ширину ролик мылился и терял
+  лицо модели: в полосе 3440×620 от него оставалась середина.{% endcomment %}
+  <img class="band-hero__ambient" src="{{ banner.jpg }}" alt="" aria-hidden="true"
+       width="1536" height="768" loading="lazy" decoding="async">
+  <div class="band-hero__frame">
+  <picture>
+    <source srcset="{{ banner.avif }}" type="image/avif">
+    <source srcset="{{ banner.webp }}" type="image/webp">
+    <img src="{{ banner.jpg }}" alt=""
+         width="1536" height="768" fetchpriority="high" decoding="async">
+  </picture>
+  {% if collection.banner_video %}
+  {% comment %}Ролик коллекции на 3 секунды: проигрывается один раз и
+  замирает на последнем кадре, как заставка на главной. Без loop — иначе
+  он пойдёт по кругу. Адрес в data-src: качать его или нет, решает
+  static/js/modules/film.js (меньше движения, экономия трафика — остаётся
+  картинка).{% endcomment %}
+  <video class="band-hero__video" muted playsinline preload="none" aria-hidden="true"
+         data-banner-video data-src="{{ collection.banner_video }}"></video>
+  {% endif %}
+  </div>
+  <p class="eyebrow band-hero__eyebrow">{{ eyebrow|default:txt.season }}</p>
+  <h1 class="display band-hero__title" id="catalog-title">{{ title }}</h1>
+</section>
+
+<div class="shell shell--wide catalog-top">
+  <nav class="crumbs" aria-label="Хлебные крошки">
+    <ol>
+      <li><a href="{% url 'shop:home' %}">Главная</a></li>
+      {% if collection %}<li><a href="{% url 'shop:catalog' %}">Каталог</a></li>{% endif %}
+      <li><span aria-current="page">{{ title }}</span></li>
+    </ol>
+  </nav>
+
+  {% include "shop/_toolbar.html" %}
+</div>
+
+<section class="shell shell--wide catalog-grid" aria-label="Товары">
+  <div class="rack rack--4" data-grid>
+    {% for item in products %}
+      {% include "shop/_lookcard.html" with item=item eager=forloop.first %}
+    {% endfor %}
+  </div>
+
+  {% if not products %}
+  <p class="catalog-empty" data-empty>
+    По этому запросу ничего не нашлось.
+    <a class="link" href="{% url 'shop:catalog' %}">Смотреть весь каталог</a>
+  </p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block drawers %}{% include "shop/_filters.html" %}{% endblock %}

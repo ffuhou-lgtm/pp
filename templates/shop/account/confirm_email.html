@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% comment %}Ввод кода из письма: при регистрации и при смене почты в профиле
+(main/views.py, main/email_codes.py). Одна страница на оба случая, текст
+отличается по purpose.{% endcomment %}
+
+{% block title %}Подтвердите почту — GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell shell--narrow u-maxw-520">
+  <div class="pagehead">
+    <p class="eyebrow">{% if purpose == "register" %}Создать аккаунт{% else %}Личные данные{% endif %}</p>
+    <h1 class="display pagehead__title">Подтвердите почту</h1>
+  </div>
+
+  <p class="lead u-mb-2">
+    Отправили код на <strong>{{ email }}</strong>. Введите его, чтобы
+    {% if purpose == "register" %}завершить регистрацию{% else %}сменить почту{% endif %}.
+    Код действует {{ minutes }} минут.
+  </p>
+
+  <form class="form" method="post" novalidate>
+    {% csrf_token %}
+    <label class="field">
+      <span class="field__label">Код из письма</span>
+      <input class="field__control" type="text" name="code" inputmode="numeric"
+             autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6"
+             placeholder="123456" required autofocus>
+    </label>
+
+    <div class="form__actions">
+      <button class="btn btn--block" type="submit">Подтвердить</button>
+      <a class="link-action" href="{{ back_url }}">Изменить почту</a>
+    </div>
+  </form>
+
+  <form class="u-mt-2" method="post">
+    {% csrf_token %}
+    <p class="small muted">
+      Письма нет? Проверьте «Спам».
+      {% if wait %}Новый код можно запросить через минуту.{% endif %}
+    </p>
+    <button class="link-action" type="submit" name="resend" value="1">Отправить код ещё раз</button>
+  </form>
+
+  {% if demo_mode %}
+  <p class="small muted u-mt-2" lang="ru">
+    Демо-режим: почтовый сервер не подключён, письмо никуда не уходит.
+    Код напечатан в окне, где запущен сайт, и сохранён файлом в папке
+    <code>logs/mail</code> — откройте самый свежий <code>.eml</code>.
+  </p>
+  {% endif %}
+</div>
+{% endblock %}

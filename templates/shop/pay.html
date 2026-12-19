@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% comment %}Оплата заказа через банк «Авангард» (main/views_pay.py): кнопки оплаты и
+результат после возврата с сайта банка.
+
+Требования банка («Требуемый текст на сайте»), их не менять:
+- кнопка «Оплата банковской картой» со значками платёжных систем рядом;
+- кнопка активна только после галочки согласия с офертой (modules/checkout.js);
+- вторая кнопка — оплата через СБП, запрос к банку с is_qr=1;
+- тексты «Оплата прошла успешно.» и «Оплата не проведена: …» — дословно.
+Без скрипта кнопки нажимаются, но без галочки сервер оплату не начнёт.{% endcomment %}
+
+{% block title %}Оплата заказа {{ order.number }} — GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block preload %}{% if state == "processing" and next_try %}<meta http-equiv="refresh" content="5;url=?n={{ next_try }}">{% endif %}{% endblock %}
+
+{% block content %}
+<div class="shell shell--narrow u-maxw-520 u-py-hero">
+  <p class="eyebrow">Заказ {{ order.number }}</p>
+
+  {% if state == "paid" %}
+  <h1 class="display">Оплата прошла успешно.</h1>
+  <p class="lead u-mt-15">Сумма {{ order.total|floatformat:"-2" }} ₽ получена. Мы позвоним, чтобы подтвердить состав и время доставки.{% if fiscal %} Кассовый чек придёт на почту.{% endif %}</p>
+  {% if attempt %}<p class="u-mt-15"><a class="link" href="{% url 'shop:pay_receipt' order.public_id %}">Квитанция об оплате</a></p>{% endif %}
+  <p class="u-mt-25">
+    {% if order.user_id %}<a class="btn" href="{% url 'shop:account_orders' %}">Мои заказы</a>
+    {% else %}<a class="btn" href="{% url 'shop:catalog' %}">Вернуться в каталог</a>{% endif %}
+  </p>
+
+  {% elif state == "processing" %}
+  <h1 class="display">Проверяем оплату</h1>
+  <p class="lead u-mt-15">Банк ещё не сообщил результат. Страница обновится сама, закрывать её не нужно.</p>
+  {% if not next_try %}
+  <p class="u-mt-15">Если деньги списались, заказ отметится оплаченным сам, и мы пришлём письмо.</p>
+  <p class="u-mt-15"><a class="link" href="{% url 'shop:pay' order.public_id %}">Вернуться к оплате</a></p>
+  {% endif %}
+
+  {% elif state == "closed" %}
+  <h1 class="display">Заказ уже нельзя оплатить</h1>
+  <p class="lead u-mt-15">Срок оплаты вышел или заказ отменён. Если хотите купить эти вещи, оформите заказ заново.</p>
+  <p class="u-mt-25"><a class="btn" href="{% url 'shop:catalog' %}">Вернуться в каталог</a></p>
+
+  {% else %}
+  {% if state == "failed" %}
+  <h1 class="display">Оплата не проведена</h1>
+  <p class="lead u-mt-15">Оплата не проведена: Отказ банка – эмитента карты. Ошибка в процессе оплаты, указаны неверные данные карты.</p>
+  {% if order.can_pay %}<p class="u-mt-15">Попробуйте ещё раз или выберите другой способ.</p>{% endif %}
+  {% else %}
+  <h1 class="display">Оплата заказа</h1>
+  {% endif %}
+
+  {% if order.can_pay %}
+  <p class="u-mt-15"><strong>К оплате: {{ order.total|floatformat:"-2" }} ₽</strong></p>
+  <p class="small muted">Вещи забронированы до {{ deadline|date:"d.m H:i" }}. Потом заказ отменится сам.</p>
+
+  <form class="form u-mt-15" method="post" action="{% url 'shop:pay' order.public_id %}">
+    {% csrf_token %}
+    <label class="check summary__offer">
+      <input type="checkbox" name="offer" required data-offer>
+      <span class="check__box" aria-hidden="true"></span>
+      <span>Я прочитал(-а) <a class="link" href="{% url 'shop:offer' %}" target="_blank" rel="noopener">Условия Договора</a> и согласен(-на) с условиями</span>
+    </label>
+
+    <div class="summary__action pay-actions">
+      <button class="btn btn--block" type="submit" name="method" value="card" data-needs-offer>Оплата банковской картой</button>
+      {% include "partials/paylogos.html" with card_only=True %}
+      {% if sbp %}
+      <button class="btn btn--block btn--ghost" type="submit" name="method" value="sbp" data-needs-offer>Оплата через СБП</button>
+      {% endif %}
+    </div>
+  </form>
+
+  <p class="small muted u-mt-15">
+    При оплате заказа банковской картой ввод реквизитов карты происходит в системе
+    электронных платежей ПАО АКБ «Авангард», который прошёл сертификацию в платёжных
+    системах Visa, MasterCard и МИР. Представленные Вами данные полностью защищены
+    и никто, включая наш интернет-магазин, не может их получить.
+  </p>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

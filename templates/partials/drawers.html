@@ -1,0 +1,239 @@
+{# Собран из tools/partials/drawers.html #}
+{% load static %}
+<div class="scrim" data-scrim></div>
+
+<!-- Меню -->
+<aside class="drawer" id="menu" data-drawer role="dialog" aria-modal="true" aria-label="Меню" aria-hidden="true">
+  <div class="drawer__top">
+    <span class="label label--muted">Каталог</span>
+    <button class="btn-close" type="button" data-drawer-close aria-label="Закрыть меню">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 3 10 10M13 3 3 13"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer__body">
+    <nav class="mainnav" aria-label="Разделы каталога">
+      {% comment %}Коллекции — из админки: те, у которых стоит «показывать в
+      меню», по полю «порядок». Число рядом — сколько товаров опубликовано.{% endcomment %}
+      {% for item in menu_collections %}
+      <a class="mainnav__link" href="{{ item.get_absolute_url }}">{{ item.name }}<span class="mainnav__count">{{ item.total }}</span></a>
+      {% endfor %}
+      {% comment %}Постоянный пункт: если у всех коллекций сняли «показывать в
+      меню», путь в каталог из меню всё равно остаётся.{% endcomment %}
+      <a class="mainnav__link" href="{% url 'shop:catalog' %}">Весь каталог</a>
+    </nav>
+
+    <nav class="mainnav mainnav--service" aria-label="О бренде и сервис">
+      <a class="mainnav__link" href="{% url 'shop:about' %}">О бренде</a>
+      <a class="mainnav__link" href="{% url 'shop:office' %}">Офис</a>
+      <a class="mainnav__link" href="{% url 'shop:delivery' %}">Доставка и оплата</a>
+      <a class="mainnav__link" href="{% url 'shop:payment' %}">Оплата</a>
+      <a class="mainnav__link" href="{% url 'shop:contacts' %}">Контакты</a>
+    </nav>
+
+    <nav class="mainnav mainnav--minor" aria-label="Аккаунт">
+      {% if user.is_authenticated %}
+      <a class="mainnav__link" href="{% url 'shop:account_profile' %}">Профиль</a>
+      <a class="mainnav__link" href="{% url 'shop:account_orders' %}">Мои заказы</a>
+      {% if user.is_staff and user.is_active %}
+      <a class="mainnav__link" href="{% url 'shop:admin_enter' %}">Панель управления</a>
+      {% endif %}
+      {% comment %}Выход только POST: по ссылке его дёргают чужой
+      страницей, и человека молча выкидывает из учётной записи.{% endcomment %}
+      <form method="post" action="{% url 'shop:logout' %}">
+        {% csrf_token %}
+        <button class="mainnav__link" type="submit">Выйти</button>
+      </form>
+      {% else %}
+      <a class="mainnav__link" href="#" data-drawer-open="login">Войти</a>
+      <a class="mainnav__link" href="#" data-drawer-open="register">Создать аккаунт</a>
+      {% endif %}
+      <a class="mainnav__link" href="{% url 'shop:contacts' %}#write">Написать нам</a>
+    </nav>
+  </div>
+</aside>
+
+<!-- Вход -->
+<aside class="drawer" id="login" data-drawer role="dialog" aria-modal="true" aria-labelledby="login-title" aria-hidden="true">
+  <div class="drawer__top">
+    <span class="label label--muted">Аккаунт</span>
+    <button class="btn-close" type="button" data-drawer-close aria-label="Закрыть окно входа">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 3 10 10M13 3 3 13"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer__body">
+    <h2 class="display display--2 drawer__title" id="login-title">Вход</h2>
+    <p class="drawer__lead">Войдите по почте и паролю. Заказы и адреса останутся на месте.</p>
+
+    {% comment %}Отправляется по-настоящему, на тот же адрес, что и
+    страница входа. next возвращает человека туда, откуда он открыл окно:
+    вошёл из корзины — в корзину и вернётся. Ошибку показывает страница:
+    окна на ней уже нет, а сообщение потерять нельзя.{% endcomment %}
+    <form class="form" method="post" data-validate novalidate
+          action="{% url 'shop:login' %}?next={{ request.path|urlencode }}">
+      {% csrf_token %}
+      <label class="field">
+        {% comment %}type="text", а не email: сотрудник входит по логину без
+        «@», и поле почты браузера его бы не пропустило.{% endcomment %}
+        <span class="field__label">Почта или логин</span>
+        <input class="field__control" type="text" name="email" autocomplete="username" inputmode="email"
+               autocapitalize="none" spellcheck="false" maxlength="150" placeholder="goldenrose@mail.ru" required>
+      </label>
+      <label class="field">
+        <span class="field__label">Пароль</span>
+        <input class="field__control" type="password" name="password" autocomplete="current-password" placeholder="Введите пароль" required>
+      </label>
+
+      <label class="check">
+        <input type="checkbox" name="remember">
+        <span class="check__box" aria-hidden="true"></span>
+        <span>Не выходить на этом устройстве</span>
+      </label>
+
+      <div class="form__actions">
+        <button class="btn btn--block" type="submit">Войти</button>
+        <a class="link-action" href="#" data-drawer-open="reset">Забыли пароль</a>
+        <a class="link-action" href="#" data-drawer-open="register">Создать аккаунт</a>
+      </div>
+    </form>
+  </div>
+
+  <p class="drawer__foot">
+    Продолжая, вы принимаете <a href="{% url 'shop:terms' %}">пользовательское соглашение</a>,
+    <a href="{% url 'shop:offer' %}">оферту</a> и согласие на обработку персональных данных по
+    <a href="{% url 'shop:privacy' %}">политике конфиденциальности</a>.
+  </p>
+</aside>
+
+<!-- Регистрация -->
+<aside class="drawer" id="register" data-drawer role="dialog" aria-modal="true" aria-labelledby="register-title" aria-hidden="true">
+  <div class="drawer__top">
+    <span class="label label--muted">Аккаунт</span>
+    <button class="btn-close" type="button" data-drawer-close aria-label="Закрыть окно регистрации">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 3 10 10M13 3 3 13"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer__body">
+    <h2 class="display display--2 drawer__title" id="register-title">Создать аккаунт</h2>
+    <p class="drawer__lead">Займёт минуту. В кабинете — ваши заказы, адреса и возвраты.</p>
+
+    <form class="form" method="post" data-validate novalidate
+          action="{% url 'shop:register' %}">
+      {% csrf_token %}
+      <label class="field">
+        <span class="field__label">Имя и фамилия</span>
+        <input class="field__control" type="text" name="name" autocomplete="name" placeholder="Елена Голденроуз" required>
+      </label>
+      <label class="field">
+        <span class="field__label">Телефон</span>
+        <input class="field__control" type="tel" name="phone" autocomplete="tel" placeholder="+7 926 712 12 76" required>
+      </label>
+      <label class="field">
+        <span class="field__label">Электронная почта</span>
+        <input class="field__control" type="email" name="email" autocomplete="email" placeholder="goldenrose@mail.ru" required>
+      </label>
+      {% comment %}Глазок «показать пароль» — кнопка рядом с полем, поэтому поле
+      подписано через <label for>, а не обёрнуто в <label>: кнопка внутри
+      подписи недопустима. Без скриптов кнопка скрыта
+      (static/js/modules/reveal.js).{% endcomment %}
+      <div class="field">
+        <label class="field__label" for="drawer-reg-password">Пароль</label>
+        <div class="field__secret">
+          <input class="field__control" type="password" name="password" id="drawer-reg-password"
+                 autocomplete="new-password" placeholder="Не короче 6 символов" minlength="6" required>
+          <button class="field__reveal" type="button" data-reveal="drawer-reg-password" hidden
+                  aria-label="Показать пароль" aria-pressed="false" aria-controls="drawer-reg-password">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path class="field__reveal-off" d="M4 4l16 16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="drawer-reg-password2">Пароль ещё раз</label>
+        <div class="field__secret">
+          <input class="field__control" type="password" name="password2" id="drawer-reg-password2"
+                 autocomplete="new-password" placeholder="Повторите пароль" minlength="6" required
+                 data-match="drawer-reg-password">
+          <button class="field__reveal" type="button" data-reveal="drawer-reg-password2" hidden
+                  aria-label="Показать пароль" aria-pressed="false" aria-controls="drawer-reg-password2">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path class="field__reveal-off" d="M4 4l16 16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="form__actions">
+        <button class="btn btn--block" type="submit">Создать аккаунт</button>
+      </div>
+    </form>
+  </div>
+
+  <p class="drawer__foot">
+    Продолжая, вы принимаете <a href="{% url 'shop:terms' %}">пользовательское соглашение</a>,
+    <a href="{% url 'shop:offer' %}">оферту</a> и согласие на обработку персональных данных по
+    <a href="{% url 'shop:privacy' %}">политике конфиденциальности</a>.
+  </p>
+</aside>
+
+<!-- Восстановление пароля -->
+<aside class="drawer" id="reset" data-drawer role="dialog" aria-modal="true" aria-labelledby="reset-title" aria-hidden="true">
+  <div class="drawer__top">
+    <span class="label label--muted">Аккаунт</span>
+    <button class="btn-close" type="button" data-drawer-close aria-label="Закрыть окно восстановления пароля">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 3 10 10M13 3 3 13"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer__body">
+    <h2 class="display display--2 drawer__title" id="reset-title">Новый пароль</h2>
+    <p class="drawer__lead">
+      Напишите почту, с которой регистрировались, — пришлём ссылку, по которой можно задать новый пароль.
+    </p>
+
+    <form class="form" method="post" action="{% url 'shop:password_reset' %}" data-validate novalidate>
+      {% csrf_token %}
+      <label class="field">
+        <span class="field__label">Электронная почта</span>
+        <input class="field__control" type="email" name="email" autocomplete="email" maxlength="254"
+               placeholder="goldenrose@mail.ru" required>
+      </label>
+      <div class="form__actions">
+        <button class="btn btn--block" type="submit">Прислать ссылку</button>
+      </div>
+    </form>
+  </div>
+</aside>
+
+<!-- Товар в корзине -->
+<aside class="drawer" id="added" data-drawer role="dialog" aria-modal="true" aria-labelledby="added-title" aria-hidden="true">
+  <div class="drawer__top">
+    <span class="label label--thread">Добавлено</span>
+    <button class="btn-close" type="button" data-drawer-close aria-label="Закрыть уведомление">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 3 10 10M13 3 3 13"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer__body">
+    <h2 class="display display--2 drawer__title" id="added-title">Товар в корзине</h2>
+    <p class="drawer__lead">Можно оформить заказ или продолжить выбирать.</p>
+
+    <div class="form__actions u-w-full">
+      <a class="btn btn--block" href="{% url 'shop:cart' %}">Перейти в корзину</a>
+      <button class="btn btn--ghost btn--block" type="button" data-drawer-close>Продолжить покупки</button>
+    </div>
+
+    <h3 class="label label--muted u-block u-m-25-0-1">К этому берут</h3>
+    <div class="rack rack--2">
+{% for item in popular_products %}{% include "shop/_lookcard.html" with item=item %}{% endfor %}
+    </div>
+  </div>
+</aside>

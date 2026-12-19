@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% comment %}Офис: адрес, метро и часы из админки («Офис») и Яндекс Карта.
+
+Карта — готовый виджет Яндекса во фрейме: выглядит и двигается как обычные
+Яндекс Карты, ключ ему не нужен, а наших скриптов на странице нет вовсе.
+Адрес виджета собирает main.models.yandex_widget_url по координатам из
+админки; фреймы с yandex.ru разрешены в SECURE_CSP (frame-src).
+
+sandbox: карте хватает своих скриптов и новых вкладок. Увести нашу страницу
+на другой адрес фрейм не может.{% endcomment %}
+
+{% block title %}Офис — GOLDENTOMORROW{% endblock %}
+{% block og_title %}Офис GOLDENTOMORROW{% endblock %}
+
+{% block content %}
+<div class="shell shell--wide">
+  <div class="pagehead">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <ol><li><a href="{% url 'shop:home' %}">Главная</a></li><li><span aria-current="page">Офис</span></li></ol>
+    </nav>
+    {% if txt.office_eyebrow %}<p class="eyebrow u-mt-09">{{ txt.office_eyebrow }}</p>{% endif %}
+    <h1 class="display pagehead__title">Офис</h1>
+  </div>
+
+  <div class="office">
+    {% if map_widget %}
+    <div class="office__map">
+      <iframe class="office__frame" src="{{ map_widget }}" loading="lazy" allowfullscreen
+              title="Офис GOLDENTOMORROW на Яндекс Картах"
+              sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+    </div>
+    {% endif %}
+
+    <div class="office__list">
+      {% for item in offices %}
+      <article class="office__card" itemscope itemtype="https://schema.org/Organization">
+        <meta itemprop="name" content="GOLDENTOMORROW">
+        <h2 class="office__title">{{ item.name }}</h2>
+        <p class="office__meta" itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
+          <span itemprop="streetAddress">{{ item.address }}</span>
+          {% if item.metro %}<br>Метро {{ item.metro }}{% endif %}
+          {% if item.hours %}<br>{{ item.hours }}{% endif %}
+        </p>
+        {% if item.note %}<p class="office__note">{{ item.note|linebreaksbr }}</p>{% endif %}
+        <p class="office__links">
+          <a class="link-action" href="{{ item.map_url }}" target="_blank" rel="noopener">Открыть в Яндекс Картах
+            <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 6h10M7 2l4 4-4 4"/></svg>
+          </a>
+          <a class="link-action" href="{{ item.route_url }}" target="_blank" rel="noopener">Построить маршрут
+            <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 6h10M7 2l4 4-4 4"/></svg>
+          </a>
+        </p>
+      </article>
+      {% empty %}
+      <p>Адрес офиса подскажем по телефону{% if txt.phone %} <a class="link" href="{{ txt.phone_href }}">{{ txt.phone }}</a>{% endif %}.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

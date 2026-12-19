@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% comment %}Заявка на возврат по одному заказу: что возвращают и почему.{% endcomment %}
+
+{% block title %}Возврат по заказу {{ order.number }} — GOLDENTOMORROW{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+
+{% block content %}
+<div class="shell">
+  <div class="pagehead">
+    <nav class="crumbs" aria-label="Хлебные крошки">
+      <ol>
+        <li><a href="{% url 'shop:home' %}">Главная</a></li>
+        <li><a href="{% url 'shop:account_returns' %}">Возвраты</a></li>
+        <li><span aria-current="page">Заказ № {{ order.number }}</span></li>
+      </ol>
+    </nav>
+    <h1 class="display pagehead__title">Возврат по заказу № {{ order.number }}</h1>
+  </div>
+
+  <div class="account">
+    {% include "shop/account/_nav.html" with active="returns" %}
+
+    <div class="account__panel account__panel--wide">
+      <form class="form" method="post" data-validate novalidate>
+        {% csrf_token %}
+        <p class="small muted">Отметьте, сколько вещей возвращаете. Вещь должна сохранить товарный вид, бирки и упаковку.</p>
+
+        <ul class="cart__list">
+          {% for item, осталось in rows %}
+          <li class="cart-line">
+            <div>
+              <h2 class="cart-line__title">{{ item.product_name }}</h2>
+              <p class="cart-line__meta">
+                {% if item.size %}Размер {{ item.size }} · {% endif %}{{ item.price|floatformat:0 }} ₽ · можно вернуть {{ осталось }} шт.
+              </p>
+            </div>
+            <label class="field">
+              <span class="field__label">Сколько</span>
+              <input class="field__control" type="number" name="item-{{ item.pk }}" min="0"
+                     max="{{ осталось }}" value="0" inputmode="numeric">
+            </label>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <label class="field u-mt-15">
+          <span class="field__label">Причина возврата</span>
+          <textarea class="field__control" name="reason" rows="4" maxlength="1000" required
+                    placeholder="Не подошёл размер, брак, передумали">{{ form.reason.value|default:'' }}</textarea>
+          {% if form.reason.errors %}<span class="field__error">{{ form.reason.errors|join:" " }}</span>{% endif %}
+        </label>
+
+        {% if need_details %}
+        {% comment %}Оферта, п. 7.11: заказ оплачен не через банк на сайте — деньги
+        возвращаем на счёт из заявления. Номер карты не принимаем (main/orders.py).{% endcomment %}
+        <label class="field u-mt-15">
+          <span class="field__label">Куда вернуть деньги</span>
+          <textarea class="field__control" name="refund_details" rows="3" maxlength="500" required
+                    placeholder="Телефон для перевода по СБП и банк — или БИК, номер счёта и получатель">{{ form.refund_details.value|default:'' }}</textarea>
+          <span class="field__hint">Номер карты не пишите: по нему перевести нельзя, а хранить его магазину не положено.</span>
+          {% if form.refund_details.errors %}<span class="field__error">{{ form.refund_details.errors|join:" " }}</span>{% endif %}
+        </label>
+        {% endif %}
+
+        <p class="small muted u-mt-15">
+          Заявку рассматриваем до 5 рабочих дней, деньги возвращаем в течение 10 рабочих дней с её получения.
+          Вещь отправляете за свой счёт. Подробнее — в <a class="link" href="{% url 'shop:delivery' %}#buyers">условиях возврата</a>.
+        </p>
+
+        <div class="form__actions">
+          <button class="btn" type="submit">Отправить заявку</button>
+          <a class="link-action" href="{% url 'shop:account_returns' %}">Отмена</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

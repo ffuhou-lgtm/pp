@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load static russian %}
+{% comment %}Способы доставки, цены и сроки берутся из админки: «Доставка: цены и
+сроки». Раньше они были вписаны в разметку и расходились с тем, что
+считает оформление заказа.
+
+Пояснения (вступление, оплата, условие возврата) — из «Текстов сайта» →
+«Доставка и оплата». Срок возврата — из «Настроек магазина»: это тот же
+срок, по которому сайт принимает заявки на возврат.{% endcomment %}
+
+{% block title %}Доставка и оплата — GOLDENTOMORROW{% endblock %}
+{% block og_title %}Доставка{% endblock %}
+{% block robots %}index, follow{% endblock %}
+
+{% block content %}
+<div class="shell info">
+  <nav class="crumbs" aria-label="Хлебные крошки">
+    <ol>
+      <li><a href="{% url 'shop:home' %}">Главная</a></li>
+      <li><span aria-current="page">Доставка и оплата</span></li>
+    </ol>
+  </nav>
+
+  <div class="pagehead">
+    <p class="eyebrow">Покупателям</p>
+    <h1 class="display pagehead__title">Доставка и оплата</h1>
+  </div>
+
+  {% if txt.delivery_intro %}
+  <div class="info__body">
+    {{ txt.delivery_intro|linebreaks }}
+  </div>
+  {% endif %}
+
+  <section class="step" aria-labelledby="delivery-options">
+    <div class="step__head">
+      <span class="step__num" aria-hidden="true">1</span>
+      <h2 class="display display--3 step__title" id="delivery-options">Как получить заказ</h2>
+    </div>
+
+    <div class="delivery-options">
+      {% for method in methods %}
+      <div>
+        <label class="choice">
+          <input type="radio" name="delivery-info" value="{{ method.pk }}" {% if forloop.first %}checked{% endif %}>
+          <span class="choice__body">
+            <span class="choice__mark" aria-hidden="true"></span>
+            <span>
+              <span class="choice__title">{{ method.name }}</span>
+              <span class="choice__note">{{ method.note }}{% if method.free_from is not None %}{% if method.note %}, {% endif %}бесплатно от {{ method.free_from|floatformat:0 }} ₽{% endif %}</span>
+            </span>
+            <span class="choice__price">{% if method.price %}{{ method.price|floatformat:0 }} ₽{% else %}Бесплатно{% endif %}</span>
+          </span>
+        </label>
+
+        {% if method.kind == "pickup" %}
+        {% with ways=txt.delivery_pay_list|lines %}
+        {% if txt.delivery_pickup_note or ways or txt.delivery_extra_text %}
+        <div class="delivery-note">
+          {% if txt.delivery_pickup_note %}<p>{{ txt.delivery_pickup_note }}</p>{% endif %}
+          {% if ways %}
+          {% if txt.delivery_pay_title %}<h3>{{ txt.delivery_pay_title }}</h3>{% endif %}
+          <ul>
+            {% if online_payment %}<li>Картой или через СБП на сайте — сразу после оформления</li>
+            {% endif %}{% for way in ways %}<li>{{ way }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+          {% if txt.delivery_extra_text %}
+          {% if txt.delivery_extra_title %}<h3>{{ txt.delivery_extra_title }}</h3>{% endif %}
+          {{ txt.delivery_extra_text|linebreaks }}
+          {% endif %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% endif %}
+      </div>
+      {% empty %}
+      <p>Способы доставки уточняйте у нас по телефону.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="step" id="buyers" aria-labelledby="delivery-returns">
+    <div class="step__head">
+      <span class="step__num" aria-hidden="true">2</span>
+      <h2 class="display display--3 step__title" id="delivery-returns">Возврат и обмен</h2>
+    </div>
+
+    {% comment %}Условия — как в оферте (раздел 7): на этот раздел оферта ссылается
+    в п. 7.13. Срок отказа берётся из «Настроек магазина», сроки ответа и
+    возврата денег — из оферты (п. 7.8, 7.11).{% endcomment %}
+    <div class="info__body">
+      <p>
+        Вернуть вещь надлежащего качества можно в течение {{ shop_settings.return_days }}
+        {% plural shop_settings.return_days "дня,дней,дней" %} с момента получения.
+        {{ txt.delivery_returns_note }}
+      </p>
+      <ul>
+        <li><b>Как оформить.</b> В личном кабинете, в разделе
+          <a class="link" href="{% url 'shop:account_returns' %}">«Возвраты»</a>, или заявлением —
+          письмом либо в офисе (адреса в <a class="link" href="{% url 'shop:contacts' %}">«Контактах»</a>).</li>
+        <li><b>Сроки.</b> Заявку рассматриваем до 5 рабочих дней. Деньги возвращаем в течение
+          10 рабочих дней с её получения; заявка после 18:00 или в выходной считается
+          полученной в следующий рабочий день.</li>
+        {% comment %}Про карту и СБП — только когда эта оплата есть на сайте: страница
+        не обещает того, чего на оформлении нет.{% endcomment %}
+        <li><b>Куда вернутся деньги.</b>{% if online_payment %} Оплатили картой на сайте — на ту
+          же карту.{% if online_sbp %} Через СБП — на счёт, привязанный к телефону, с которого
+          платили.{% endif %}{% endif %}
+          {% if online_payment %}Наличными{% else %}Оплатили наличными, картой курьеру{% endif %}
+          или по счёту — на реквизиты, которые вы укажете в заявке.</li>
+        <li><b>Пересылка.</b> Вещь возвращаете за свой счёт и сами выбираете, как отправить.</li>
+        <li><b>Вещь с браком.</b> Напишите нам: проверим качество и вернём деньги или заменим
+          вещь по закону «О защите прав потребителей».</li>
+      </ul>
+      <p class="small muted">
+        Полные условия — в разделе 7 <a class="link" href="{% url 'shop:offer' %}">договора-оферты</a>.
+      </p>
+    </div>
+  </section>
+</div>
+
+{% endblock %}

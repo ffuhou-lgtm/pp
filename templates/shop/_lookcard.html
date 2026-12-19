@@ -1,0 +1,62 @@
+{% comment %} Карточка «Стежок». Вещь → через 450 мс образ на модели → слайдер.
+   Перенесена из look_card() в tools/build.py; поведение задаёт
+   assets/js/modules/lookcard.js, разметку менять с оглядкой на него. {% endcomment %}
+{% load static %}
+<article class="look" data-look data-key="{{ item.slug }}" data-category="{{ item.category.slug }}">
+  <div class="look__frame">
+    <div class="look__still">
+      {% include "shop/_picture.html" with sources=item.still_sources card=True eager=eager alt=item.still_alt|default:item.name placeholder=item.still_url %}
+    </div>
+
+    <div class="look__reveal" data-look-reveal aria-hidden="true">
+      <div class="look__track" data-look-track>
+        {% for look in item.looks %}{% if look.image_url %}
+        <figure class="look__slide">
+          {% include "shop/_picture.html" with sources=look.sources card=True alt=look.alt|default:item.name w=960 h=1280 eager=False placeholder=look.image_url %}
+        </figure>{% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <a class="look__hit" href="{{ item.get_absolute_url }}">
+      <span class="visually-hidden">{{ item.name }}, открыть карточку товара</span>
+    </a>
+
+    {% comment %}Стрелки и точки — только когда есть кадры на модели: у товара
+    с одним фото листать нечего.{% endcomment %}
+    {% if item.looks %}
+    <button class="look__arrow look__arrow--prev" type="button" data-look-prev aria-label="Предыдущий кадр">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M9 2 4 7l5 5"/></svg>
+    </button>
+    <button class="look__arrow look__arrow--next" type="button" data-look-next aria-label="Следующий кадр">
+      <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="m5 2 5 5-5 5"/></svg>
+    </button>
+
+    <div class="look__dots" role="group" aria-label="Кадры товара">
+      <button class="look__dot" type="button" data-look-dot aria-current="true" aria-label="Показать вещь"></button>
+      {% for look in item.looks %}
+      <button class="look__dot" type="button" data-look-dot aria-current="false"
+              aria-label="Кадр на модели {{ forloop.counter }}"></button>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not item.in_stock %}<p class="look__badge">Нет в наличии</p>{% endif %}
+
+    <button class="look__wish" type="button" data-wish aria-pressed="false" aria-label="Отложить">
+      <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 16.6S3 12.4 3 7.9A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 7 1.9c0 4.5-7 8.7-7 8.7Z"/></svg>
+    </button>
+  </div>
+
+  <div class="look__caption">
+    <{{ heading|default:"h3" }} class="look__name">{{ item.name }}</{{ heading|default:"h3" }}>
+    <div class="look__meta">
+      <span class="look__price">
+        {% if item.has_discount %}<del>{{ item.old_price|floatformat:0 }} ₽</del>{% endif %}{{ item.price|floatformat:0 }} ₽
+      </span>
+      <ul class="look__sizes">
+        {% for size in item.sizes.all %}<li>{{ size.label }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</article>

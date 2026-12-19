@@ -1,0 +1,74 @@
+{% comment %}Поля адреса — общие для окна «Добавить адрес» и страницы правки.{% endcomment %}
+{% for error in form.non_field_errors %}
+<p class="note note--error">{{ error }}</p>
+{% endfor %}
+
+<label class="field">
+  <span class="field__label">Название</span>
+  <input class="field__control" type="text" name="title" placeholder="Дом" maxlength="60"
+         value="{{ form.title.value|default:'' }}">
+  {% if form.title.errors %}<span class="field__error">{{ form.title.errors|join:" " }}</span>{% endif %}
+</label>
+
+<label class="field">
+  <span class="field__label">Город</span>
+  <input class="field__control" type="text" name="city" autocomplete="address-level2" maxlength="80"
+         placeholder="Москва" value="{{ form.city.value|default:'' }}" required>
+  {% if form.city.errors %}<span class="field__error">{{ form.city.errors|join:" " }}</span>{% endif %}
+</label>
+
+<div class="form__row">
+  <label class="field">
+    <span class="field__label">Улица</span>
+    <input class="field__control" type="text" name="street" autocomplete="street-address" maxlength="140"
+           placeholder="Цветной бульвар" value="{{ form.street.value|default:'' }}" required>
+    {% if form.street.errors %}<span class="field__error">{{ form.street.errors|join:" " }}</span>{% endif %}
+  </label>
+  <label class="field">
+    <span class="field__label">Дом</span>
+    <input class="field__control" type="text" name="building" placeholder="15, стр. 1" maxlength="20"
+           value="{{ form.building.value|default:'' }}" required>
+    {% if form.building.errors %}<span class="field__error">{{ form.building.errors|join:" " }}</span>{% endif %}
+  </label>
+</div>
+
+<div class="form__row">
+  <label class="field">
+    <span class="field__label">Квартира</span>
+    <input class="field__control" type="text" name="flat" placeholder="234" maxlength="20"
+           value="{{ form.flat.value|default:'' }}">
+    {% if form.flat.errors %}<span class="field__error">{{ form.flat.errors|join:" " }}</span>{% endif %}
+  </label>
+  <label class="field">
+    <span class="field__label">Подъезд</span>
+    <input class="field__control" type="text" name="entrance" placeholder="2" maxlength="20"
+           value="{{ form.entrance.value|default:'' }}">
+    {% if form.entrance.errors %}<span class="field__error">{{ form.entrance.errors|join:" " }}</span>{% endif %}
+  </label>
+  <label class="field">
+    <span class="field__label">Этаж</span>
+    <input class="field__control" type="text" name="floor" placeholder="10" maxlength="20"
+           value="{{ form.floor.value|default:'' }}">
+    {% if form.floor.errors %}<span class="field__error">{{ form.floor.errors|join:" " }}</span>{% endif %}
+  </label>
+</div>
+
+<label class="field">
+  <span class="field__label">Индекс</span>
+  <input class="field__control" type="text" name="postcode" autocomplete="postal-code" maxlength="6"
+         placeholder="127051" inputmode="numeric" value="{{ form.postcode.value|default:'' }}">
+  {% if form.postcode.errors %}<span class="field__error">{{ form.postcode.errors|join:" " }}</span>{% endif %}
+</label>
+
+<label class="field">
+  <span class="field__label">Что сказать курьеру</span>
+  <input class="field__control" type="text" name="comment" maxlength="200"
+         placeholder="Домофон 32, звонить за час" value="{{ form.comment.value|default:'' }}">
+  {% if form.comment.errors %}<span class="field__error">{{ form.comment.errors|join:" " }}</span>{% endif %}
+</label>
+
+<label class="check">
+  <input type="checkbox" name="is_default" {% if form.is_default.value %}checked{% endif %}>
+  <span class="check__box" aria-hidden="true"></span>
+  <span>Основной адрес</span>
+</label>

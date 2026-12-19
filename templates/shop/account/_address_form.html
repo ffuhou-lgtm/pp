@@ -1,0 +1,26 @@
+{% comment %}Окно с формой адреса — из макета (tools/partials/drawers-shop.html,
+окно address). В макете оно было заглушкой с action="#"; здесь
+отправляется по-настоящему, на ту же страницу адресов.{% endcomment %}
+<aside class="drawer" id="address" data-drawer role="dialog" aria-modal="true"
+       aria-labelledby="address-title" aria-hidden="true">
+  <div class="drawer__top">
+    <span class="label label--muted">Доставка</span>
+    <button class="btn-close" type="button" data-drawer-close aria-label="Закрыть форму адреса">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3 3 10 10M13 3 3 13"/></svg>
+    </button>
+  </div>
+
+  <div class="drawer__body">
+    <h2 class="display display--2 drawer__title" id="address-title">Адрес доставки</h2>
+
+    <form class="form" method="post" action="{% url 'shop:account_addresses' %}"
+          data-validate novalidate>
+      {% csrf_token %}
+      {% include "shop/account/_address_fields.html" %}
+
+      <div class="form__actions">
+        <button class="btn btn--block" type="submit">Сохранить адрес</button>
+      </div>
+    </form>
+  </div>
+</aside>

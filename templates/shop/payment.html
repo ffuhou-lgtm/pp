@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% comment %}
+Страница «Оплата» — требование банка-эквайера «Авангард» («Требуемый текст
+на сайте», п. 4): способы оплаты, сведения о приёме банковских карт и значки
+платёжных систем. Абзац о защите данных карты — дословно из требований банка.
+Срок возврата денег — из оферты (п. 7.11).
+
+Оплата картой и через СБП на сайте включается флажком ONLINE_PAYMENT в .env;
+пока он выключен, страница честно говорит, что она скоро появится.
+{% endcomment %}
+
+{% block title %}Оплата — GOLDENTOMORROW{% endblock %}
+{% block og_title %}Оплата{% endblock %}
+{% block robots %}index, follow{% endblock %}
+
+{% block content %}
+<div class="shell info">
+  <nav class="crumbs" aria-label="Хлебные крошки">
+    <ol>
+      <li><a href="{% url 'shop:home' %}">Главная</a></li>
+      <li><span aria-current="page">Оплата</span></li>
+    </ol>
+  </nav>
+
+  <div class="pagehead">
+    <p class="eyebrow">Покупателям</p>
+    <h1 class="display pagehead__title">Оплата</h1>
+  </div>
+
+  <section class="step" aria-labelledby="pay-ways">
+    <div class="step__head">
+      <span class="step__num" aria-hidden="true">1</span>
+      <h2 class="display display--3 step__title" id="pay-ways">Способы оплаты</h2>
+    </div>
+
+    <ul class="payways">
+      {% if online_payment %}
+      <li>
+        <h3 class="payways__title">Банковской картой на сайте</h3>
+        <p>Visa, Mastercard и Мир. После оформления заказа нажмите «Оплата банковской картой» —
+          откроется защищённая страница банка «Авангард», где вы введёте данные карты.</p>
+      </li>
+      {% if online_sbp %}
+      <li>
+        <h3 class="payways__title">По QR-коду через СБП</h3>
+        <p>Оплата через Систему быстрых платежей из приложения вашего банка: отсканируйте
+          QR-код или подтвердите оплату в приложении.</p>
+      </li>
+      {% endif %}
+      {% else %}
+      <li>
+        <h3 class="payways__title">Банковской картой и через СБП на сайте</h3>
+        <p>Скоро: подключаем оплату на сайте. Пока можно оплатить заказ при получении.</p>
+      </li>
+      {% endif %}
+      {% if shop_settings.on_delivery_mode == "all" %}
+      <li>
+        <h3 class="payways__title">При получении</h3>
+        <p>Наличными или картой курьеру, либо в офисе.</p>
+      </li>
+      {% elif shop_settings.on_delivery_mode == "pickup" %}
+      <li>
+        <h3 class="payways__title">При самовывозе</h3>
+        <p>Наличными или картой в офисе. Доставка — по предоплате.</p>
+      </li>
+      {% endif %}
+      {% if shop_settings.invoice_enabled %}
+      <li>
+        <h3 class="payways__title">По счёту</h3>
+        <p>Для организаций: пришлём счёт на почту.</p>
+      </li>
+      {% endif %}
+    </ul>
+
+    <p class="small muted u-mt-125">Все цены на сайте указаны в рублях.</p>
+  </section>
+
+  <section class="step" aria-labelledby="pay-safety">
+    <div class="step__head">
+      <span class="step__num" aria-hidden="true">2</span>
+      <h2 class="display display--3 step__title" id="pay-safety">Оплата банковской картой</h2>
+    </div>
+
+    <div class="info__body">
+      <p>При оплате заказа банковской картой ввод реквизитов карты происходит в системе
+        электронных платежей ПАО АКБ «Авангард», который прошёл сертификацию в платёжных
+        системах Visa, MasterCard и МИР. Представленные Вами данные полностью защищены
+        и никто, включая наш интернет-магазин, не может их получить.</p>
+    </div>
+
+    <div class="u-mt-125">{% include "partials/paylogos.html" %}</div>
+  </section>
+
+  <section class="step" aria-labelledby="pay-refund">
+    <div class="step__head">
+      <span class="step__num" aria-hidden="true">3</span>
+      <h2 class="display display--3 step__title" id="pay-refund">Возврат денег</h2>
+    </div>
+
+    <div class="info__body">
+      <p>Если вы отказались от заказа или вернули вещь, деньги возвращаются тем же способом,
+        которым вы платили, — в течение 10 рабочих дней с момента, когда мы получили
+        заявление о возврате.</p>
+      <p>Условия возврата вещей — на странице
+        <a class="link" href="{% url 'shop:delivery' %}#buyers">«Доставка и оплата»</a>,
+        полностью — в <a class="link" href="{% url 'shop:offer' %}">договоре-оферте</a>.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
