@@ -1,0 +1,16 @@
+{% autoescape off %}Новый заказ {{ order.number }} на {{ order.total|floatformat:0 }} ₽
+
+Покупатель: {{ order.first_name }} {{ order.last_name }}
+Телефон: {{ order.phone }}
+Почта: {{ order.email|default:"не указана" }}
+{% if order.user_id %}Оформлен из аккаунта{% else %}Оформлен без регистрации{% endif %}
+
+Доставка: {{ order.delivery_name }}{% if order.store %} — {{ order.store.name }}, {{ order.store.address }}{% elif order.address %} — {{ order.address }}{% endif %} ({% if order.shipping %}{{ order.shipping|floatformat:0 }} ₽{% else %}бесплатно{% endif %})
+Оплата: {{ order.get_payment_display }}
+{% if order.comment %}Комментарий: {{ order.comment }}
+{% endif %}
+Состав:
+{% for item in items %}— {{ item.product_name }}{% if item.article %} (арт. {{ item.article }}){% endif %}{% if item.size %}, размер {{ item.size }}{% endif %} × {{ item.quantity }}: {{ item.subtotal|floatformat:0 }} ₽
+{% endfor %}
+Открыть заказ в админке: {{ admin_url }}
+{% endautoescape %}

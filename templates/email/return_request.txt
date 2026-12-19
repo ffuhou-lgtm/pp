@@ -1,0 +1,13 @@
+{% autoescape off %}Заявка на возврат по заказу {{ order.number }}
+
+Покупатель: {{ order.first_name }} {{ order.last_name }}
+Телефон: {{ order.phone }}
+Почта: {{ order.email|default:"не указана" }}
+
+Возвращает:
+{% for item in items %}— {{ item.order_item.product_name }}{% if item.order_item.size %}, размер {{ item.order_item.size }}{% endif %} × {{ item.quantity }}: {{ item.subtotal|floatformat:0 }} ₽
+{% endfor %}
+Причина: {{ request_.reason }}
+
+Открыть заявку в админке: {{ admin_url }}
+{% endautoescape %}

@@ -1,0 +1,15 @@
+{% autoescape off %}Сообщение из формы «Напишите нам»
+
+От: {{ data.first_name }} {{ data.last_name }}
+Почта: {{ data.email }}
+Телефон: {{ data.phone|default:"не указан" }}
+{% if account %}Написано из аккаунта: {{ account }}
+{% endif %}Тема: {{ data.subject }}
+{% for row in orders %}
+Заказ {{ row.order.number }} от {{ row.order.created_at|date:"j E Y" }}: {{ row.order.total|floatformat:0 }} ₽, {{ row.order.get_status_display|lower }}
+Открыть заказ в админке: {{ row.admin_url }}
+{% endfor %}
+{{ data.message }}
+
+Чтобы ответить, просто ответьте на это письмо.
+{% endautoescape %}

@@ -1,0 +1,19 @@
+{% comment %}Имя, адрес и комментарий сюда не подставляем: почту гость указывает
+любую, и через этот текст магазин рассылал бы чужие сообщения.{% endcomment %}{% autoescape off %}Здравствуйте!
+
+Мы приняли ваш заказ {{ order.number }} и скоро позвоним, чтобы подтвердить состав и время доставки.
+
+Состав заказа:
+{% for item in items %}— {{ item.product_name }}{% if item.size %}, размер {{ item.size }}{% endif %} × {{ item.quantity }}: {{ item.subtotal|floatformat:0 }} ₽
+{% endfor %}
+Доставка: {{ order.delivery_name }}{% if order.store %}, {{ order.store.name }}, {{ order.store.address }}{% elif order.address %}, по адресу из заказа{% endif %} — {% if order.shipping %}{{ order.shipping|floatformat:0 }} ₽{% else %}бесплатно{% endif %}
+Оплата: {{ order.get_payment_display }}
+Итого: {{ order.total|floatformat:0 }} ₽
+{% if pay_url %}
+Оплатить заказ: {{ pay_url }}
+Вещи забронированы на {{ hold }} мин. Если оплата не поступит, заказ отменится сам.
+{% endif %}{% if orders_url %}
+Заказ виден в личном кабинете: {{ orders_url }}
+{% endif %}
+GOLDENTOMORROW
+{% endautoescape %}

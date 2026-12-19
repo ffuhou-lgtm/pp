@@ -1,0 +1,7 @@
+{% autoescape off %}Заказ {{ order.number }} оплачен через банк: {{ order.total|floatformat:"-2" }} ₽. Можно собирать.
+
+Состав:
+{% for item in items %}— {{ item.product_name }}{% if item.size %}, размер {{ item.size }}{% endif %} × {{ item.quantity }}
+{% endfor %}
+Открыть заказ в панели: {{ admin_url }}
+{% endautoescape %}

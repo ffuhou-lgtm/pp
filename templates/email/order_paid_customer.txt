@@ -1,0 +1,17 @@
+{% autoescape off %}Здравствуйте!
+
+Оплата заказа {{ order.number }} получена.
+
+Сумма: {{ order.total|floatformat:"-2" }} ₽
+Дата: {{ attempt.paid_at|date:"d.m.Y H:i" }}
+Способ: {{ attempt.get_method_display }}{% if attempt.auth_code %}
+Код авторизации: {{ attempt.auth_code }}{% endif %}{% if attempt.rrn %}
+Номер операции (RRN): {{ attempt.rrn }}{% endif %}
+
+Квитанция об оплате: {{ receipt_url }}
+{% if fiscal %}Кассовый чек придёт отдельным письмом от онлайн-кассы.
+{% endif %}
+Скоро позвоним, чтобы подтвердить состав и время доставки.
+
+GOLDENTOMORROW
+{% endautoescape %}
