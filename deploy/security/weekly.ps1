@@ -62,8 +62,20 @@ $lines += "Код healthcheck: $healthCode"
 $lines += ''
 
 $lines += '--- 3. Уязвимости зависимостей (pip-audit)'
-$audit = & $py -m pip_audit -r requirements.txt --progress-spinner off 2>&1 | Out-String
-$auditCode = $LASTEXITCODE
+# pip-audit пишет отчёт в stderr, а PowerShell 5.1 при 2>&1 превращает
+# stderr в объекты ошибок с текстом исключения. Поэтому потоки пишем
+# во временные файлы и склеиваем уже готовый текст.
+$tmpOut = Join-Path $env:TEMP ('gt-audit-out-' + [guid]::NewGuid().ToString('N') + '.txt')
+$tmpErr = Join-Path $env:TEMP ('gt-audit-err-' + [guid]::NewGuid().ToString('N') + '.txt')
+$auditProc = Start-Process -FilePath $py -WorkingDirectory $site `
+    -ArgumentList @('-m', 'pip_audit', '-r', 'requirements.txt', '--progress-spinner', 'off') `
+    -NoNewWindow -Wait -PassThru -RedirectStandardOutput $tmpOut -RedirectStandardError $tmpErr
+$auditCode = $auditProc.ExitCode
+$audit = @(
+    (Get-Content -Path $tmpOut -Raw -Encoding UTF8 -ErrorAction SilentlyContinue),
+    (Get-Content -Path $tmpErr -Raw -Encoding UTF8 -ErrorAction SilentlyContinue)
+) -join "`n"
+Remove-Item -Path $tmpOut, $tmpErr -ErrorAction SilentlyContinue
 $ErrorActionPreference = $строгий
 $lines += $audit.TrimEnd()
 $lines += "Код pip-audit: $auditCode"
