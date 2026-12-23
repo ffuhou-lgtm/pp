@@ -28,6 +28,7 @@ from django.views.decorators.http import require_GET, require_POST
 from .admin_site import (ADMIN_SESSION_AGE, LOGIN_LIMIT_IP, LOGIN_LIMIT_USER, LOGIN_WINDOW,
                          admin_confirmed, client_ip, login_user_key)
 from . import email_codes, seo, texts, two_factor
+from .security_log import событие
 from .forms import LoginForm, ProfileForm, RegisterForm, change_email, найти_по_почте
 from .models import (Category, Collection, Color, DeliveryMethod, Product, ProductSize,
                      Profile, Store, default_banner_sources, yandex_widget_url)
@@ -563,9 +564,12 @@ def csrf_failure(request, reason=""):
         match = None
     if (request.method == "POST" and match is not None and match.namespace == "shop"
             and match.url_name in CSRF_RETRY):
+        событие("CSRF_RETRY", путь=request.path_info, адрес=client_ip(request))
         messages.warning(request, "Страница успела устареть, поэтому форму пришлось обновить. "
                                   "Введите данные ещё раз — теперь всё получится.")
         return redirect(request.get_full_path())
+    событие("CSRF_FAILED", путь=request.path_info, адрес=client_ip(request),
+            причина=reason or "-")
     return django_csrf_failure(request, reason)
 
 

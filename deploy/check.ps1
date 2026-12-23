@@ -4,7 +4,7 @@
 1. manage.py check — ошибки конфигурации;
 2. manage.py makemigrations --check --dry-run — нет ли моделей без миграций;
 3. manage.py build_assets --check — собранные стили и скрипты соответствуют исходникам;
-4. manage.py test main — все автотесты (405 тестов, 1 пропуск на SQLite).
+4. manage.py test main — все автотесты (435 тестов, 1 пропуск на SQLite).
 
 Код возврата 0 — все проверки пройдены, 1 — хотя бы одна упала.
 

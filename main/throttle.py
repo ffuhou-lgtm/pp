@@ -20,6 +20,7 @@ from django.core.cache import cache
 from django.shortcuts import render
 
 from .admin_site import client_ip
+from .security_log import событие
 
 
 def over_limit(key, limit, window):
@@ -39,6 +40,7 @@ def limit_posts(name, limit, window):
         def wrapped(request, *args, **kwargs):
             if request.method == "POST" and over_limit(
                     "rate:%s:%s" % (name, client_ip(request)), limit, window):
+                событие("RATE_LIMIT", форма=name, адрес=client_ip(request), путь=request.path)
                 return render(request, "shop/too_many.html",
                               {"minutes": max(1, window // 60)}, status=429)
             return view(request, *args, **kwargs)

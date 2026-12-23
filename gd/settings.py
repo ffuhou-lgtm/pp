@@ -380,6 +380,17 @@ LOGGING = {
             "formatter": "full",
         },
         "mail": {"()": "main.error_mail.ErrorMailHandler"},
+        # События безопасности для еженедельной сводки (manage.py security_report):
+        # неудачные входы, блокировки, отказы CSRF, превышение частых запросов.
+        # Отдельный файл, чтобы сводка не тонула в обычных записях app.log.
+        "security": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": LOG_DIR / "security.log",
+            "maxBytes": 5 * 1024 * 1024,
+            "backupCount": 5,
+            "encoding": "utf-8",
+            "formatter": "full",
+        },
     },
     "root": {"handlers": ["console", "file", "mail"], "level": "INFO"},
     "loggers": {
@@ -389,5 +400,7 @@ LOGGING = {
         # Отказы защиты от подделки запросов: если их много, что-то
         # настроено неверно — или кто-то пробует
         "django.security": {"handlers": ["console", "file"], "level": "WARNING", "propagate": False},
+        # События безопасности сайта — только в logs/security.log (main/security_log.py)
+        "main.security": {"handlers": ["security"], "level": "INFO", "propagate": False},
     },
 }

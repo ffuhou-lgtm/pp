@@ -43,6 +43,7 @@ from django.views.decorators.cache import never_cache
 
 from . import qr, totp
 from .admin_site import PASSWORD_OK, admin_confirmed, client_ip, confirm_admin
+from .security_log import событие
 from .throttle import limit_posts
 
 PASSWORD_TTL = 5 * 60       # сколько после пароля ждём код
@@ -121,6 +122,7 @@ def admin_code(request):
 
     if request.method == "POST":
         if cache.get(key, 0) >= CODE_LIMIT:
+            событие("2FA_BLOCKED", сотрудник=user.get_username(), адрес=client_ip(request))
             request.session.pop(PASSWORD_OK, None)
             messages.error(request, "Слишком много неверных кодов. Попробуйте через %d минут."
                            % (CODE_WINDOW // 60))
@@ -142,6 +144,7 @@ def admin_code(request):
         cache.set(key, cache.get(key, 0) + 1, CODE_WINDOW)
         ip_key = "admin-login-ip:%s" % client_ip(request)
         cache.set(ip_key, cache.get(ip_key, 0) + 1, CODE_WINDOW)
+        событие("2FA_FAILED", сотрудник=user.get_username(), адрес=client_ip(request))
         messages.error(request, "Код не подошёл. Проверьте время на телефоне и введите "
                                 "свежий код из приложения.")
 

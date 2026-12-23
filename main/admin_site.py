@@ -44,6 +44,8 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.http import urlencode
 
+from .security_log import событие
+
 LOGIN_LIMIT_IP = 8
 LOGIN_LIMIT_USER = 20
 LOGIN_WINDOW = 15 * 60
@@ -198,6 +200,9 @@ class ShopAdminSite(admin.AdminSite):
         # Отправку формы закрываем всем, даже с чужой сессией покупателя: иначе
         # достаточно зарегистрироваться на сайте, чтобы перебирать пароли без предела
         if blocked and (request.method == "POST" or not self.has_permission(request)):
+            if request.method == "POST":
+                событие("LOGIN_BLOCKED", адрес=client_ip(request),
+                        логин=request.POST.get("username") or "-")
             context = dict(
                 self.each_context(request),
                 title="Вход временно закрыт",
@@ -223,6 +228,8 @@ class ShopAdminSite(admin.AdminSite):
                 for key in (ip_key, user_key):
                     if key:
                         cache.set(key, cache.get(key, 0) + 1, LOGIN_WINDOW)
+                событие("LOGIN_FAILED", адрес=client_ip(request),
+                        логин=request.POST.get("username") or "-")
         return response
 
     def index(self, request, extra_context=None):

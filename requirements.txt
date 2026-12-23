@@ -7,13 +7,13 @@
 # Что устарело:           pip list --outdated
 # Известные уязвимости:   pip install pip-audit && pip-audit
 
-Django==6.1.1
+Django==6.1.4
 asgiref==3.12.1
-sqlparse==0.6.0
+sqlparse==0.6.1
 tzdata==2026.3
 
 # Фотографии: AVIF, WebP, уменьшенные копии
-pillow==12.3.0
+pillow==13.0.0
 
 # Настройки из .env
 python-dotenv==1.2.3
