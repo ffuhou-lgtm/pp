@@ -14,7 +14,7 @@ from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
 
-from . import mail
+from . import mail, support
 from .forms import ContactForm
 from .models import Order
 from .throttle import limit_posts
@@ -77,10 +77,13 @@ def contacts(request):
         if data["website"]:
             # Скрытое поле заполнил робот: делаем вид, что всё отправлено
             messages.success(request, ОТПРАВЛЕНО)
-        elif mail.contact_message(request, data, _заказы_из_темы(request.user, data["subject"])):
-            messages.success(request, ОТПРАВЛЕНО)
         else:
-            messages.error(request, "Форма сейчас не принимает сообщения — позвоните нам, пожалуйста.")
+            # Сообщение сохраняется обращением в панели управления (main/support.py),
+            # поэтому оно не потеряется, даже если почта магазина не настроена
+            заказы = _заказы_из_темы(request.user, data["subject"])
+            support.create_ticket(request, data, orders=заказы)
+            mail.contact_message(request, data, заказы)
+            messages.success(request, ОТПРАВЛЕНО)
         return redirect(reverse("shop:contacts") + "#write")
     picks = [{"number": order.number, "date": order.created_at, "subject": ТЕМА_ЗАКАЗА % order.number}
              for order in orders]

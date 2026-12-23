@@ -248,7 +248,7 @@ class ShopAdminSite(admin.AdminSite):
             extra["recent_products"] = (
                 products.prefetch_related("photos").order_by("-updated_at")[:8]
             )
-        from .models import Order, ReturnRequest, ShopSettings
+        from .models import Order, ReturnRequest, ShopSettings, SupportTicket
 
         if request.user.has_perm("main.view_order"):
             extra["new_orders"] = Order.objects.filter(status=Order.Status.NEW).count()
@@ -259,6 +259,13 @@ class ShopAdminSite(admin.AdminSite):
             extra["overdue_returns"] = sum(
                 1 for заявка in ReturnRequest.objects.exclude(
                     status__in=ReturnRequest.ОКОНЧАТЕЛЬНЫЕ) if заявка.overdue())
+        if request.user.has_perm("main.view_supportticket"):
+            extra["new_tickets"] = SupportTicket.objects.filter(
+                status=SupportTicket.Status.NEW).count()
+            открытые = SupportTicket.objects.exclude(
+                status__in=(SupportTicket.Status.RESOLVED, SupportTicket.Status.CLOSED))
+            extra["open_tickets"] = открытые.count()
+            extra["overdue_tickets"] = sum(1 for обращение in открытые if обращение.overdue)
         # Без почты заказы приходят молча: ни письма, ни звонка — пока кто-то
         # случайно не откроет список
         extra["no_orders_email"] = not ShopSettings.get().orders_email

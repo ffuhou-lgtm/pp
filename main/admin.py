@@ -27,7 +27,7 @@ from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.db import models, transaction
-from django.db.models import Count, Max, Sum
+from django.db.models import Count, Max, Q, Sum
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.template.defaultfilters import linebreaksbr
@@ -37,9 +37,10 @@ from django.utils import timezone
 from django.utils.html import format_html
 
 from .models import (РАЗМЕРНЫЕ_СЕТКИ, Address, Category, Collection, Color,
-                     DeliveryMethod, Order, OrderItem, Product, ProductPhoto, ProductSize,
-                     PaymentAttempt, ProductVideo, Profile, Refund, ReturnItem, ReturnRequest,
-                     ShopSettings, SiteText, Store, TwoFactor)
+                     DeliveryMethod, KnowledgeArticle, Order, OrderItem, Product, ProductPhoto,
+                     ProductSize, PaymentAttempt, ProductVideo, Profile, Refund, ReturnItem,
+                     ReturnRequest, ShopSettings, SiteText, Store, SupportTicket, TwoFactor,
+                     КатегорияОбращения)
 from . import orders, payments
 from .two_factor import notify_reset
 from .validators import validate_upload
@@ -1367,3 +1368,185 @@ class TwoFactorAdmin(admin.ModelAdmin):
         super().delete_queryset(request, queryset)
         for user in users:
             notify_reset(user)
+
+
+# --- Техническая поддержка -------------------------------------------------------------
+class ПросрочкаОбращенияФильтр(admin.SimpleListFilter):
+    """Обращения, у которых срок ответа вышел, а статус ещё не окончательный."""
+
+    title = "срок ответа"
+    parameter_name = "overdue"
+
+    def lookups(self, request, model_admin):
+        return (("yes", "Просрочены"), ("no", "В срок"))
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.filter(
+                due_at__lt=timezone.now(),
+            ).exclude(status__in=(SupportTicket.Status.RESOLVED, SupportTicket.Status.CLOSED))
+        if self.value() == "no":
+            return queryset.filter(
+                Q(due_at__gte=timezone.now()) |
+                Q(status__in=(SupportTicket.Status.RESOLVED, SupportTicket.Status.CLOSED))
+            )
+        return queryset
+
+
+@admin.register(SupportTicket)
+class SupportTicketAdmin(admin.ModelAdmin):
+    """Обращения покупателей: очередь поддержки, сроки ответа и связь с базой знаний.
+
+    Обращение из формы «Напишите нам» приходит со статусом «Новое» и обычным
+    приоритетом. Сотрудник берёт его в работу (действием или в карточке),
+    отвечает и записывает решение. Из решения одним действием создаётся статья
+    базы знаний — она остаётся в панели и помогает по следующему похожему
+    обращению.
+    """
+
+    list_display = ("number", "created_at", "subject", "заявитель", "category", "priority",
+                    "status", "assignee", "срок")
+    list_filter = ("status", "priority", "category", "channel", ПросрочкаОбращенияФильтр,
+                   "created_at")
+    search_fields = ("number", "subject", "message", "name", "email", "phone", "order__number")
+    date_hierarchy = "created_at"
+    list_select_related = ("assignee", "order", "user")
+    readonly_fields = ("number", "created_at", "updated_at", "due_at", "first_response_at",
+                       "closed_at", "просрочено")
+    fieldsets = (
+        (None, {"fields": ("number", "status", "priority", "assignee", "created_at",
+                           "updated_at", "due_at", "просрочено"),
+                "description": "Срок ответа зависит от приоритета: высокий — 4 часа, "
+                               "обычный — сутки, низкий — трое суток. При смене приоритета "
+                               "срок пересчитывается."}),
+        ("Заявитель", {"fields": ("user", "name", "email", "phone", "channel", "order"),
+                       "description": "Персональные данные покупателя: не выгружайте их за "
+                                      "пределы рабочих задач."}),
+        ("Суть обращения", {"fields": ("category", "subject", "message", "resolution",
+                                       "article")}),
+        ("Итоги", {"fields": ("first_response_at", "closed_at")}),
+    )
+    actions = ("взять_в_работу", "пометить_решёнными", "закрыть", "создать_статью_бз")
+
+    @admin.display(description="заявитель")
+    def заявитель(self, obj):
+        return "%s <%s>" % (obj.name, obj.email) if obj.email else obj.name
+
+    @admin.display(description="срок ответа")
+    def срок(self, obj):
+        if not obj.due_at:
+            return "—"
+        if obj.overdue:
+            return format_html("{} — <strong>просрочено</strong>",
+                               timezone.localtime(obj.due_at).strftime("%d.%m.%Y %H:%M"))
+        if obj.status in (SupportTicket.Status.RESOLVED, SupportTicket.Status.CLOSED):
+            return "закрыто"
+        return timezone.localtime(obj.due_at).strftime("%d.%m.%Y %H:%M")
+
+    @admin.display(description="просрочено", boolean=True)
+    def просрочено(self, obj):
+        return obj.overdue
+
+    def save_model(self, request, obj, form, change):
+        now = timezone.now()
+        if obj.status in (SupportTicket.Status.IN_PROGRESS, SupportTicket.Status.WAITING,
+                          SupportTicket.Status.RESOLVED, SupportTicket.Status.CLOSED):
+            if obj.first_response_at is None:
+                obj.first_response_at = now
+        if obj.status == SupportTicket.Status.IN_PROGRESS and obj.assignee is None:
+            obj.assignee = request.user
+        if obj.status == SupportTicket.Status.CLOSED and obj.closed_at is None:
+            obj.closed_at = now
+        super().save_model(request, obj, form, change)
+
+    def _взять(self, request, queryset, статус, текст):
+        now = timezone.now()
+        for обращение in queryset:
+            обращение.status = статус
+            if обращение.assignee is None:
+                обращение.assignee = request.user
+            if обращение.first_response_at is None:
+                обращение.first_response_at = now
+            if статус == SupportTicket.Status.CLOSED:
+                обращение.closed_at = now
+            обращение.save(update_fields=["status", "assignee", "first_response_at",
+                                           "closed_at", "updated_at"])
+        self.message_user(request, "%s: %d" % (текст, queryset.count()))
+
+    @admin.action(description="Взять в работу")
+    def взять_в_работу(self, request, queryset):
+        self._взять(request, queryset, SupportTicket.Status.IN_PROGRESS, "Взято в работу")
+
+    @admin.action(description="Пометить решёнными")
+    def пометить_решёнными(self, request, queryset):
+        self._взять(request, queryset, SupportTicket.Status.RESOLVED, "Помечено решёнными")
+
+    @admin.action(description="Закрыть обращение")
+    def закрыть(self, request, queryset):
+        self._взять(request, queryset, SupportTicket.Status.CLOSED, "Закрыто обращений")
+
+    @admin.action(description="Создать статьи базы знаний из выбранных обращений")
+    def создать_статью_бз(self, request, queryset):
+        создано = 0
+        пропущено = 0
+        for обращение in queryset:
+            if not обращение.resolution.strip() or обращение.article_id:
+                пропущено += 1
+                continue
+            статья = KnowledgeArticle.objects.create(
+                title=обращение.subject[:200],
+                category=обращение.category,
+                problem=обращение.message,
+                solution=обращение.resolution.strip(),
+                keywords=обращение.subject,
+                author=request.user,
+            )
+            обращение.article = статья
+            обращение.save(update_fields=["article", "updated_at"])
+            создано += 1
+        if создано:
+            self.message_user(request, "Создано статей базы знаний: %d" % создано)
+        if пропущено:
+            self.message_user(
+                request,
+                "Пропущено обращений: %d — нужна заполненная «Решение» и ещё нет статьи."
+                % пропущено,
+                messages.WARNING)
+
+
+@admin.register(KnowledgeArticle)
+class KnowledgeArticleAdmin(admin.ModelAdmin):
+    """База знаний технической поддержки. Доступна только сотрудникам в панели.
+
+    Покупателям статьи не показываются: публичной страницы базы знаний нет.
+    Статья создаётся вручную или действием «Создать статьи базы знаний» из
+    обращения — тогда в ней сохраняется текст решения.
+    """
+
+    list_display = ("title", "category", "is_checked", "author", "updated_at")
+    list_filter = ("category", "is_checked")
+    search_fields = ("title", "problem", "solution", "keywords")
+    readonly_fields = ("author", "created_at", "updated_at")
+    fieldsets = (
+        (None, {"fields": ("title", "category", "keywords", "is_checked"),
+                "description": "«Ключевые слова» — через запятую; по ним статью находит поиск в панели."}),
+        ("Когда возникает", {"fields": ("problem",)}),
+        ("Решение по шагам", {"fields": ("solution",)}),
+        ("Служебное", {"fields": ("author", "created_at", "updated_at")}),
+    )
+    actions = ("отметить_проверенными", "снять_отметку")
+
+    def save_model(self, request, obj, form, change):
+        if not obj.author_id:
+            obj.author = request.user
+        super().save_model(request, obj, form, change)
+
+    @admin.action(description="Отметить статьи проверенными")
+    def отметить_проверенными(self, request, queryset):
+        обновлено = queryset.update(is_checked=True)
+        self.message_user(request, "Отмечено проверенными: %d" % обновлено)
+
+    @admin.action(description="Снять отметку «проверена»")
+    def снять_отметку(self, request, queryset):
+        обновлено = queryset.update(is_checked=False)
+        self.message_user(request, "Снята отметка: %d" % обновлено)

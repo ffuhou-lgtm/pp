@@ -19,6 +19,7 @@
 import os
 import re
 import uuid
+from datetime import timedelta
 from decimal import Decimal
 from urllib.parse import urlencode
 
@@ -29,6 +30,7 @@ from django.core.validators import (MaxValueValidator, MinValueValidator, RegexV
 from django.db import models
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils import timezone
 
 from . import images, texts, workdays
 from .storage import private_storage
@@ -1497,3 +1499,160 @@ class TwoFactor(models.Model):
 
     def __str__(self):
         return "Вход по коду: %s" % self.user
+
+
+# --- Техническая поддержка ---------------------------------------------------------
+class КатегорияОбращения(models.TextChoices):
+    """Общий справочник категорий для обращений и статей базы знаний."""
+
+    ORDER = "order", "Заказ"
+    PAYMENT = "payment", "Оплата"
+    DELIVERY = "delivery", "Доставка"
+    RETURN = "return", "Возврат"
+    PRODUCT = "product", "Товар и размеры"
+    ACCOUNT = "account", "Регистрация и вход"
+    SITE = "site", "Ошибка на сайте"
+    OTHER = "other", "Другое"
+
+
+class KnowledgeArticle(models.Model):
+    """Статья базы знаний технической поддержки.
+
+    База знаний живёт только в панели управления и покупателям не показывается.
+    Статью заводят вручную или действием «создать статью» из обращения: она
+    описывает типовую проблему и решение по шагам, чтобы следующее похожее
+    обращение закрыть быстрее.
+    """
+
+    title = models.CharField("вопрос", max_length=200, db_collation=ПРАВИЛО)
+    category = models.CharField("категория", max_length=12, choices=КатегорияОбращения.choices,
+                                default=КатегорияОбращения.OTHER)
+    problem = models.TextField("когда возникает", blank=True, db_collation=ПРАВИЛО)
+    solution = models.TextField("решение по шагам", db_collation=ПРАВИЛО)
+    keywords = models.CharField("ключевые слова", max_length=200, blank=True,
+                                db_collation=ПРАВИЛО,
+                                help_text="Через запятую — по ним статью находит поиск в панели.")
+    is_checked = models.BooleanField("проверена", default=True,
+                                     help_text="Снимите флажок, если решение устарело.")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="автор",
+                               on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name="+")
+    created_at = models.DateTimeField("создана", auto_now_add=True)
+    updated_at = models.DateTimeField("изменена", auto_now=True)
+
+    class Meta:
+        verbose_name = "статья базы знаний"
+        verbose_name_plural = "база знаний"
+        ordering = ("category", "title")
+
+    def __str__(self):
+        return self.title
+
+
+class SupportTicket(models.Model):
+    """Обращение покупателя в техническую поддержку.
+
+    Обращение рождается из формы «Напишите нам» на сайте (или заводится
+    сотрудником вручную — звонок, письмо). В панели оно проходит путь:
+    новое → в работе → ждёт ответа покупателя → решено → закрыто.
+    Срок ответа (due_at) зависит от приоритета: высокий — 4 часа, обычный —
+    сутки, низкий — трое суток. Просроченные обращения видны в списке и в
+    фильтре «Просрочены». Решение из обращения можно превратить в статью
+    базы знаний одним действием.
+    """
+
+    class Status(models.TextChoices):
+        NEW = "new", "Новое"
+        IN_PROGRESS = "in_progress", "В работе"
+        WAITING = "waiting", "Ждём ответа покупателя"
+        RESOLVED = "resolved", "Решено"
+        CLOSED = "closed", "Закрыто"
+
+    class Priority(models.TextChoices):
+        LOW = "low", "Низкий"
+        NORMAL = "normal", "Обычный"
+        HIGH = "high", "Высокий"
+
+    class Channel(models.TextChoices):
+        SITE = "site", "Форма на сайте"
+        EMAIL = "email", "Почта"
+        PHONE = "phone", "Телефон"
+        OTHER = "other", "Другое"
+
+    Category = КатегорияОбращения
+
+    number = models.CharField("номер", max_length=20, unique=True, editable=False)
+    created_at = models.DateTimeField("создано", auto_now_add=True)
+    updated_at = models.DateTimeField("изменено", auto_now=True)
+    channel = models.CharField("канал", max_length=10, choices=Channel.choices, default=Channel.SITE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="покупатель",
+                             on_delete=models.SET_NULL, null=True, blank=True,
+                             related_name="support_tickets")
+    order = models.ForeignKey(Order, verbose_name="заказ", on_delete=models.SET_NULL,
+                              null=True, blank=True, related_name="support_tickets")
+    name = models.CharField("имя заявителя", max_length=120, db_collation=ПРАВИЛО)
+    email = models.EmailField("почта для ответа")
+    phone = models.CharField("телефон", max_length=32, blank=True)
+    category = models.CharField("категория", max_length=12, choices=КатегорияОбращения.choices,
+                                default=КатегорияОбращения.OTHER)
+    subject = models.CharField("тема", max_length=200, db_collation=ПРАВИЛО)
+    message = models.TextField("сообщение", db_collation=ПРАВИЛО)
+    status = models.CharField("статус", max_length=12, choices=Status.choices, default=Status.NEW)
+    priority = models.CharField("приоритет", max_length=8, choices=Priority.choices,
+                                default=Priority.NORMAL)
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="исполнитель",
+                                 on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name="assigned_tickets")
+    due_at = models.DateTimeField("срок ответа", null=True, blank=True, editable=False)
+    resolution = models.TextField("решение", blank=True, db_collation=ПРАВИЛО,
+                                  help_text="Что сделали и что ответили покупателю. Из решения "
+                                            "можно создать статью базы знаний.")
+    article = models.ForeignKey(KnowledgeArticle, verbose_name="статья базы знаний",
+                                on_delete=models.SET_NULL, null=True, blank=True,
+                                related_name="tickets")
+    first_response_at = models.DateTimeField("первый ответ", null=True, blank=True,
+                                             editable=False)
+    closed_at = models.DateTimeField("закрыто", null=True, blank=True, editable=False)
+
+    class Meta:
+        verbose_name = "обращение"
+        verbose_name_plural = "обращения"
+        ordering = ("-created_at",)
+        indexes = [models.Index(fields=["status", "-created_at"])]
+
+    def __str__(self):
+        return "%s — %s" % (self.number, self.subject)
+
+    @property
+    def overdue(self):
+        """Срок ответа вышел, а обращение ещё не решено и не закрыто."""
+        if not self.due_at or self.status in (self.Status.RESOLVED, self.Status.CLOSED):
+            return False
+        return timezone.now() > self.due_at
+
+    def save(self, *args, **kwargs):
+        now = timezone.now()
+        if not self.number:
+            prefix = "ТП-" + timezone.localdate().strftime("%y%m%d") + "-"
+            last = (SupportTicket.objects.filter(number__startswith=prefix)
+                    .order_by("-number").values_list("number", flat=True).first())
+            self.number = "%s%03d" % (prefix, int(last.split("-")[-1]) + 1 if last else 1)
+        if self.due_at is None and self.created_at is None:
+            self.due_at = now + timedelta(hours=СРОК_ОТВЕТА_ЧАСОВ.get(self.priority, 24))
+        elif self.pk:
+            old_priority = (SupportTicket.objects.filter(pk=self.pk)
+                            .values_list("priority", flat=True).first())
+            if old_priority and old_priority != self.priority and self.due_at is not None:
+                base = self.created_at or now
+                self.due_at = base + timedelta(hours=СРОК_ОТВЕТА_ЧАСОВ.get(self.priority, 24))
+                if kwargs.get("update_fields") is not None:
+                    kwargs["update_fields"] = {*kwargs["update_fields"], "due_at"}
+        super().save(*args, **kwargs)
+
+
+# Срок ответа на обращение в часах, зависит от приоритета
+СРОК_ОТВЕТА_ЧАСОВ = {
+    SupportTicket.Priority.HIGH: 4,
+    SupportTicket.Priority.NORMAL: 24,
+    SupportTicket.Priority.LOW: 72,
+}

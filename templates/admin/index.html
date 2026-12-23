@@ -18,7 +18,7 @@
   </p>
   {% endif %}
 
-  {% if new_orders is not None or new_returns is not None %}
+  {% if new_orders is not None or new_returns is not None or new_tickets is not None %}
   <ul class="shop-stats">
     {% if new_orders is not None %}
     <li{% if new_orders %} class="is-warn"{% endif %}>
@@ -40,6 +40,20 @@
       </a>
     </li>
     {% endif %}
+    {% endif %}
+    {% if new_tickets is not None %}
+    <li{% if new_tickets %} class="is-warn"{% endif %}>
+      <a href="{% url 'admin:main_supportticket_changelist' %}?status__exact=new">
+        <b>{{ new_tickets }}</b> новых обращений
+      </a>
+    </li>
+    {% endif %}
+    {% if overdue_tickets %}
+    <li class="is-warn">
+      <a href="{% url 'admin:main_supportticket_changelist' %}?overdue=yes">
+        <b>{{ overdue_tickets }}</b> обращений просрочено
+      </a>
+    </li>
     {% endif %}
   </ul>
   {% endif %}
@@ -103,6 +117,18 @@
     <a class="shop-action" href="{% url 'admin:main_shopsettings_changelist' %}">
       <strong>Настройки магазина</strong>
       <span>Текст о доставке и возврате, срок возврата, почта для заказов</span>
+    </a>
+    {% endif %}
+    {% if perms.main.view_supportticket %}
+    <a class="shop-action" href="{% url 'admin:main_supportticket_changelist' %}">
+      <strong>Обращения</strong>
+      <span>Очередь поддержки, сроки ответа и решения покупателей</span>
+    </a>
+    {% endif %}
+    {% if perms.main.view_knowledgearticle %}
+    <a class="shop-action" href="{% url 'admin:main_knowledgearticle_changelist' %}">
+      <strong>База знаний</strong>
+      <span>Типовые вопросы и решения по шагам — только для сотрудников</span>
     </a>
     {% endif %}
   </div>
